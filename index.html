@@ -8,7 +8,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;700&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:#060e06;color:#c8e8c8;font-family:'Noto Sans TC',sans-serif;min-height:100vh;}
-.page{width:100%;min-height:100vh;padding:24px 20px;flex-direction:column;gap:16px;}
+.page{width:100%;min-height:100vh;padding:24px 20px;flex-direction:column;gap:16px;display:none;}
 .hidden{display:none!important;}
 .flex{display:flex;}
 .px{font-family:'Press Start 2P',monospace;}
@@ -62,7 +62,7 @@ input,textarea{width:100%;padding:12px;background:#111e11;border:1px solid #1a2e
 <body>
 
 <!-- PAGE: WELCOME -->
-<div class="page flex" id="p-welcome" style="align-items:center;justify-content:center;text-align:center;">
+<div class="page" id="p-welcome" style="align-items:center;justify-content:center;text-align:center;">
   <div class="px" style="font-size:22px;color:#c8a84a;line-height:1.8;">PIXEL<br><span style="color:#7fff7f;">LINGO</span></div>
   <div style="font-size:52px;margin:8px 0;">🌱</div>
   <div style="font-size:13px;color:#4a6a4a;line-height:1.9;">用語言學校沉浸式方式學英文<br>每天學習讓植物成長<br>集滿10棵植物進圖鑑 🌳</div>
@@ -361,8 +361,7 @@ function showPage(id) {
   }
   var t = document.getElementById(id);
   if (t) {
-    t.style.display = 'flex';
-    t.style.flexDirection = 'column';
+    t.style.display = 'block';
     window.scrollTo(0,0);
   }
   // Update nav
@@ -803,7 +802,8 @@ window.onload = function() {
     document.getElementById('key-msg').style.color = '#27ae60';
   }
   // All pages hidden, show welcome
-  showPage('p-welcome');
+  var t = document.getElementById('p-welcome');
+  if (t) t.style.display = 'block';
 };
 </script>
 </body>
