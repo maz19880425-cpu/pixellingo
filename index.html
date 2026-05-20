@@ -2,1480 +2,808 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>PixelLingo v1.4</title>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixelLingo</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;700&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;}
-:root{
-  --bg:#060e06;--p1:#0a120a;--p2:#0d1a0d;--p3:#111e11;--bd:#1a2e1a;
-  --g1:#2ecc71;--g2:#27ae60;--g3:#1e8449;
-  --bright:#7fff7f;--gold:#c8a84a;--teal:#4ecdc4;
-  --muted:#3a5a3a;--text:#c8e8c8;--t2:#4a6a4a;
-  --red:#cc5050;--blue:#4a8acc;--purple:#8a4acc;
-  --pixel:'Press Start 2P',monospace;--body:'Noto Sans TC',sans-serif;
-}
-body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;overflow-x:hidden;}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(46,204,113,.04) 0%,transparent 60%),radial-gradient(ellipse at 70% 80%,rgba(78,205,196,.03) 0%,transparent 60%);pointer-events:none;z-index:0;}
-#app{position:relative;z-index:1;width:100%;min-height:100vh;display:flex;flex-direction:column;}
-
-/* ===== SCREENS ===== */
-.screen{display:none;flex-direction:column;flex:1;min-height:100vh;}
-
-/* ===== TOPBAR ===== */
-.topbar{height:48px;background:var(--p1);border-bottom:2px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;position:sticky;top:0;z-index:100;}
-.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(127,255,127,.1),transparent);}
-.tb-logo{font-family:var(--pixel);font-size:9px;color:var(--bright);text-shadow:0 0 8px rgba(127,255,127,.3);}
-.tb-back{font-family:var(--pixel);font-size:7px;color:var(--t2);cursor:pointer;padding:4px 0;}
-.tb-back:hover{color:var(--bright);}
-.tb-badge{font-family:var(--pixel);font-size:6px;background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.2);border-radius:10px;padding:4px 8px;color:var(--g1);}
-
-/* ===== BOTTOM NAV ===== */
-.bnav{height:56px;background:var(--p1);border-top:2px solid var(--bd);display:flex;align-items:center;justify-content:space-around;flex-shrink:0;position:sticky;bottom:0;z-index:100;}
-.ni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 8px;}
-.ni-icon{font-size:16px;transition:filter .2s;}
-.ni-lbl{font-family:var(--pixel);font-size:5px;color:var(--muted);transition:color .2s;}
-.ni.on .ni-icon{filter:drop-shadow(0 0 4px rgba(127,255,127,.6));}
-.ni.on .ni-lbl{color:var(--bright);}
-
-/* ===== SCROLL CONTENT ===== */
-.scroll{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;}
-.scroll::-webkit-scrollbar{width:3px;}
-.scroll::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px;}
-
-/* ===== CARDS ===== */
-.card{background:var(--p2);border:1px solid var(--bd);border-radius:8px;padding:14px;}
-.card-title{font-family:var(--pixel);font-size:7px;color:var(--bright);display:flex;align-items:center;gap:6px;margin-bottom:10px;}
-.card-title .dot{width:5px;height:5px;border-radius:1px;flex-shrink:0;}
-
-/* ===== BUTTONS ===== */
-.btn{border-radius:5px;padding:12px;text-align:center;font-family:var(--pixel);font-size:8px;cursor:pointer;width:100%;border:none;transition:all .15s;display:block;}
-.btn-g{background:linear-gradient(135deg,#1a5a30,#27ae60);color:#c8ffc8;box-shadow:0 4px 0 #0a2a10,0 0 12px rgba(46,204,113,.2);}
-.btn-g:hover{transform:translateY(-1px);}
-.btn-g:active{transform:translateY(2px);box-shadow:0 2px 0 #0a2a10;}
-.btn-ghost{background:transparent;border:1px solid var(--bd);color:var(--t2);}
-.btn-ghost:hover{border-color:var(--g2);color:var(--text);}
-.btn-gold{background:linear-gradient(135deg,#3a2a08,#7a6018);color:#f0d080;box-shadow:0 4px 0 #1a1004;}
-
-/* ===== INPUTS ===== */
-.inp{background:var(--p3);border:2px solid var(--bd);border-radius:5px;color:var(--text);font-family:var(--body);font-size:14px;padding:11px 14px;outline:none;width:100%;transition:border-color .2s;}
-.inp:focus{border-color:var(--g2);}
-textarea.inp{resize:vertical;min-height:80px;}
-
-/* ===== PROGRESS ===== */
-.prog-wrap{margin:3px 0;}
-.prog-lbl{display:flex;justify-content:space-between;font-family:var(--pixel);font-size:5px;color:var(--t2);margin-bottom:4px;}
-.prog-track{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;}
-.prog-fill{height:100%;border-radius:3px;transition:width .5s ease;}
-.pf-g{background:linear-gradient(90deg,var(--g3),var(--g1));box-shadow:0 0 6px rgba(46,204,113,.3);}
-.pf-gold{background:linear-gradient(90deg,#5a3a08,var(--gold));}
-.pf-teal{background:linear-gradient(90deg,#1a5a6a,var(--teal));}
-
-/* ===== STEP BAR ===== */
-.steps{display:flex;gap:4px;margin:2px 0;}
-.st{flex:1;height:4px;border-radius:2px;}
-.st-done{background:var(--g1);}
-.st-cur{background:var(--gold);box-shadow:0 0 5px rgba(200,168,74,.4);}
-.st-todo{background:var(--bd);}
-.step-lbls{display:flex;justify-content:space-between;font-family:var(--pixel);font-size:4px;color:var(--t2);padding:0 1px;margin-top:3px;}
-
-/* ===== VOCAB ===== */
-.vrow{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);}
+body{background:#060e06;color:#c8e8c8;font-family:'Noto Sans TC',sans-serif;min-height:100vh;}
+.page{width:100%;min-height:100vh;padding:24px 20px;flex-direction:column;gap:16px;}
+.hidden{display:none!important;}
+.flex{display:flex;}
+.px{font-family:'Press Start 2P',monospace;}
+.card{background:#0d1a0d;border:1px solid #1a2e1a;border-radius:8px;padding:14px;}
+.btn{width:100%;padding:14px;border:none;border-radius:6px;font-family:'Press Start 2P',monospace;font-size:9px;cursor:pointer;margin-top:8px;}
+.btn-g{background:#27ae60;color:#fff;}
+.btn-ghost{background:transparent;border:1px solid #1a2e1a;color:#4a6a4a;}
+input,textarea{width:100%;padding:12px;background:#111e11;border:1px solid #1a2e1a;border-radius:6px;color:#c8e8c8;font-size:14px;font-family:'Noto Sans TC',sans-serif;outline:none;margin-top:6px;}
+.msg-ai{background:#0d1a0d;border:1px solid #1a2e1a;border-radius:10px;border-bottom-left-radius:2px;padding:10px 14px;font-size:14px;line-height:1.7;margin-bottom:8px;align-self:flex-start;max-width:85%;}
+.msg-user{background:#1a4a22;border-radius:10px;border-bottom-right-radius:2px;padding:10px 14px;font-size:14px;line-height:1.7;margin-bottom:8px;align-self:flex-end;max-width:85%;color:#c8ffc8;}
+.msg-lbl{font-family:'Press Start 2P',monospace;font-size:5px;color:#27ae60;margin-bottom:4px;}
+.chat-box{display:flex;flex-direction:column;max-height:320px;overflow-y:auto;padding:4px 0;}
+.chat-row{display:flex;gap:8px;align-items:flex-end;margin-top:8px;}
+.chat-row textarea{margin:0;min-height:42px;max-height:90px;resize:none;}
+.send-btn{background:#27ae60;border:none;border-radius:8px;padding:10px 14px;color:#fff;font-size:17px;cursor:pointer;flex-shrink:0;}
+.bnav{position:fixed;bottom:0;left:0;right:0;height:54px;background:#0a120a;border-top:1px solid #1a2e1a;display:flex;align-items:center;justify-content:space-around;}
+.ni{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;}
+.ni span{font-size:15px;}
+.ni p{font-family:'Press Start 2P',monospace;font-size:5px;color:#3a5a3a;}
+.ni.on p{color:#7fff7f;}
+.vrow{padding:10px 0;border-bottom:1px solid #1a2e1a;}
 .vrow:last-child{border:none;}
-.vword{font-family:var(--pixel);font-size:7px;color:var(--teal);min-width:80px;line-height:1.6;}
-.vinfo{flex:1;}
-.vpos{font-size:12px;color:var(--purple);margin-bottom:2px;}
-.vzh{font-size:15px;color:var(--text);}
-.veg{font-size:13px;color:var(--t2);font-style:italic;margin-top:2px;}
-
-/* ===== CHAT ===== */
-.chat-msgs{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;padding:4px 0;}
-.chat-msgs::-webkit-scrollbar{width:3px;}
-.chat-msgs::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px;}
-.msg{max-width:84%;padding:10px 14px;border-radius:10px;font-size:15px;line-height:1.7;}
-.msg-ai{background:var(--p3);border:1px solid var(--bd);align-self:flex-start;border-bottom-left-radius:2px;}
-.msg-user{background:linear-gradient(135deg,#152a1a,#1a4a22);border:1px solid rgba(46,204,113,.15);align-self:flex-end;border-bottom-right-radius:2px;color:#c8ffc8;}
-.msg-lbl{font-family:var(--pixel);font-size:5px;color:var(--g2);margin-bottom:4px;}
-.chat-row{display:flex;gap:8px;align-items:flex-end;}
-.chat-inp{flex:1;background:var(--p3);border:2px solid var(--bd);border-radius:8px;padding:10px 13px;color:var(--text);font-size:14px;font-family:var(--body);resize:none;outline:none;min-height:42px;max-height:90px;transition:border-color .2s;}
-.chat-inp:focus{border-color:var(--g2);}
-.btn-send{background:linear-gradient(135deg,var(--g3),var(--g2));border:none;border-radius:8px;padding:10px 13px;color:#fff;cursor:pointer;font-size:17px;flex-shrink:0;transition:transform .15s;}
-.btn-send:hover{transform:scale(1.05);}
-
-/* ===== LOADING ===== */
-.dots{display:flex;gap:4px;align-items:center;padding:3px 0;}
-.dots span{width:5px;height:5px;background:var(--t2);border-radius:50%;animation:dot 1.2s infinite;}
+.word{font-family:'Press Start 2P',monospace;font-size:9px;color:#4ecdc4;}
+.pos{font-size:11px;color:#8a4acc;margin:3px 0;}
+.zh{font-size:15px;color:#c8e8c8;}
+.eg{font-size:12px;color:#4a6a4a;font-style:italic;margin-top:3px;}
+.speak-btn{background:rgba(78,205,196,.15);border:1px solid rgba(78,205,196,.3);border-radius:20px;padding:3px 8px;cursor:pointer;font-size:12px;color:#4ecdc4;margin-left:8px;}
+.steps{display:flex;gap:4px;margin-bottom:8px;}
+.st{flex:1;height:5px;border-radius:2px;background:#1a2e1a;}
+.st.done{background:#27ae60;}
+.st.cur{background:#c8a84a;}
+.prog-track{height:6px;background:#1a2e1a;border-radius:3px;overflow:hidden;margin-top:4px;}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#1e8449,#2ecc71);}
+.enc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;}
+.enc-card{background:#111e11;border:1px solid #1a2e1a;border-radius:6px;padding:8px 4px;text-align:center;cursor:pointer;}
+.enc-card.active{border-color:#c8a84a;}
+.enc-card.done{border-color:#27ae60;}
+.dots span{display:inline-block;width:6px;height:6px;background:#4a6a4a;border-radius:50%;animation:dot 1.2s infinite;margin:0 2px;}
 .dots span:nth-child(2){animation-delay:.2s;}
 .dots span:nth-child(3){animation-delay:.4s;}
 @keyframes dot{0%,80%,100%{transform:scale(.5);opacity:.3}40%{transform:scale(1);opacity:1}}
-
-/* ===== PIXEL PLANT ===== */
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes glow-pulse{0%,100%{opacity:.4}50%{opacity:.8}}
-@keyframes sparkle{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1);opacity:1}}
-.plant-wrap{display:flex;flex-direction:column;align-items:center;}
-.plant-grid{display:inline-grid;image-rendering:pixelated;animation:float 3s ease-in-out infinite;}
-.plant-glow{border-radius:50%;background:radial-gradient(ellipse,rgba(46,204,113,.2) 0%,transparent 70%);margin-top:2px;animation:glow-pulse 2s ease-in-out infinite;}
-
-/* ===== XP TOAST ===== */
-.toast{position:fixed;top:56px;right:16px;background:var(--g1);color:#000;font-family:var(--pixel);font-size:9px;padding:8px 14px;border-radius:4px;box-shadow:0 4px 12px rgba(46,204,113,.3);z-index:999;opacity:0;transform:translateY(-8px);transition:all .3s;pointer-events:none;}
-.toast.show{opacity:1;transform:translateY(0);}
-
-/* ===== FEEDBACK ===== */
-.feedback{background:var(--p3);border-radius:6px;padding:12px;font-size:13px;line-height:1.7;border-left:3px solid var(--g1);display:none;}
-.feedback.show{display:block;}
-.feedback.warn{border-color:var(--gold);}
-
-/* ===== PILL ===== */
-.pill{display:inline-block;border-radius:10px;padding:3px 9px;font-family:var(--pixel);font-size:6px;}
-.pill-g{background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.2);color:var(--g1);}
-.pill-gold{background:rgba(200,168,74,.1);border:1px solid rgba(200,168,74,.2);color:var(--gold);}
-.pill-teal{background:rgba(78,205,196,.1);border:1px solid rgba(78,205,196,.2);color:var(--teal);}
-.pill-blue{background:rgba(74,138,204,.1);border:1px solid rgba(74,138,204,.2);color:var(--blue);}
-.pill-purple{background:rgba(138,74,204,.1);border:1px solid rgba(138,74,204,.2);color:var(--purple);}
-
-/* ===== LEVEL BADGE ===== */
-.lvl{font-family:var(--pixel);font-size:7px;padding:5px 12px;border-radius:3px;display:inline-block;}
+.feedback{background:#111e11;border-radius:6px;padding:12px;font-size:13px;line-height:1.7;border-left:3px solid #27ae60;margin-top:8px;}
+.lvl{display:inline-block;border-radius:4px;padding:5px 12px;font-family:'Press Start 2P',monospace;font-size:7px;}
 .lvl-b{background:rgba(74,138,204,.15);border:1px solid rgba(74,138,204,.3);color:#80b8f0;}
-.lvl-m{background:rgba(46,204,113,.15);border:1px solid rgba(46,204,113,.3);color:var(--bright);}
-.lvl-a{background:rgba(200,168,74,.15);border:1px solid rgba(200,168,74,.3);color:var(--gold);}
+.lvl-m{background:rgba(46,204,113,.15);border:1px solid rgba(46,204,113,.3);color:#7fff7f;}
+.lvl-a{background:rgba(200,168,74,.15);border:1px solid rgba(200,168,74,.3);color:#c8a84a;}
 .lvl-biz{background:rgba(138,74,204,.15);border:1px solid rgba(138,74,204,.3);color:#c0a0f0;}
-
-/* ===== QUIZ ===== */
-.qopt{background:var(--p3);border:2px solid var(--bd);border-radius:5px;padding:10px 12px;font-size:13px;cursor:pointer;margin-bottom:6px;transition:border-color .2s;}
-.qopt:hover{border-color:var(--g2);}
-.qopt.correct{border-color:var(--g1);background:rgba(46,204,113,.08);color:var(--bright);}
-.qopt.wrong{border-color:var(--red);background:rgba(204,80,80,.08);color:#e08080;}
-.qopt.disabled{cursor:default;pointer-events:none;}
-
-/* ===== PLANT ENCYCLOPEDIA ===== */
-.enc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-.enc-card{background:var(--p3);border:1px solid var(--bd);border-radius:6px;padding:8px 4px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
-.enc-card:hover{border-color:var(--g2);transform:translateY(-2px);}
-.enc-card.active{border-color:var(--gold);box-shadow:0 0 10px rgba(200,168,74,.2);}
-.enc-card.locked{opacity:.35;cursor:default;}
-.enc-card.locked:hover{transform:none;border-color:var(--bd);}
-.enc-emoji{font-size:22px;margin-bottom:4px;display:block;}
-.enc-name{font-family:var(--pixel);font-size:4px;color:var(--text);}
-.enc-status{font-size:6px;margin-top:3px;}
-
-/* ===== STAGE TRACK ===== */
-.stage-track{display:flex;gap:3px;}
-.sg{flex:1;height:3px;border-radius:1px;}
-.sg-on{background:var(--g1);}
-.sg-off{background:var(--bd);}
-
-/* ===== DIVIDER ===== */
-hr.div{border:none;border-top:1px solid var(--bd);margin:8px 0;}
-
-/* ===== CHECKIN CALENDAR ===== */
-.cal-grid{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;}
-.cal-day{width:28px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;}
-.cal-day.done{background:var(--g3);}
-.cal-day.today{background:var(--g2);border:2px solid var(--bright);box-shadow:0 0 8px rgba(127,255,127,.3);}
-.cal-day.miss{background:var(--p3);border:1px solid var(--bd);}
-.cal-lbl{font-family:var(--pixel);font-size:4px;color:var(--t2);text-align:center;margin-top:3px;}
-
-/* ===== EVOLUTION MODAL ===== */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
-.modal{background:radial-gradient(ellipse at 50% 40%,#0a2a0a,#060e06);border:2px solid rgba(46,204,113,.3);border-radius:12px;padding:28px 20px;max-width:380px;width:100%;text-align:center;position:relative;overflow:hidden;box-shadow:0 0 40px rgba(46,204,113,.15);}
-
-/* Responsive */
-@media(max-width:480px){
-  .enc-grid{grid-template-columns:repeat(4,1fr);}
-}
+.pb80{padding-bottom:70px;}
 </style>
 </head>
 <body>
-<div id="app">
-<div class="toast" id="toast"></div>
 
-<!-- ============ SCREEN: WELCOME ============ -->
-<div class="screen" id="s-welcome" style="display:flex;align-items:center;justify-content:center;text-align:center;gap:16px;padding:32px 24px;flex-direction:column;">
-  <div style="font-family:var(--pixel);font-size:24px;color:var(--gold);text-shadow:0 0 20px rgba(200,168,74,.4),4px 4px 0 rgba(0,0,0,.5);line-height:1.6;">PIXEL<br><span style="color:var(--bright);text-shadow:0 0 20px rgba(127,255,127,.4),4px 4px 0 rgba(0,0,0,.5);">LINGO</span></div>
-  <div style="font-family:var(--pixel);font-size:8px;color:var(--t2);">學英文 × 種植物</div>
-  <div style="font-size:56px;animation:float 3s ease-in-out infinite;">🌱</div>
-  <div style="font-size:13px;color:var(--t2);line-height:1.9;max-width:280px;">用語言學校的沉浸式方式學英文<br>每天學習讓你的植物成長<br>集滿 10 棵植物進入圖鑑 🌳</div>
-  <div style="width:100%;max-width:320px;background:var(--p2);border:1px solid var(--bd);border-radius:8px;padding:14px;text-align:left;">
-    <div style="font-family:var(--pixel);font-size:6px;color:var(--bright);margin-bottom:6px;">🔑 Anthropic API Key</div>
-    <div style="font-size:11px;color:var(--t2);margin-bottom:8px;line-height:1.6;">需要 API Key 才能使用 AI 功能<br>取得：<span style="color:var(--teal);">console.anthropic.com</span></div>
-    <input type="password" id="api-key-input" class="inp" placeholder="sk-ant-..." style="font-size:12px;padding:9px 12px;" oninput="checkApiKey()">
-    <div id="api-key-status" style="font-family:var(--pixel);font-size:6px;margin-top:6px;color:var(--t2);min-height:16px;"></div>
+<!-- PAGE: WELCOME -->
+<div class="page flex" id="p-welcome" style="align-items:center;justify-content:center;text-align:center;">
+  <div class="px" style="font-size:22px;color:#c8a84a;line-height:1.8;">PIXEL<br><span style="color:#7fff7f;">LINGO</span></div>
+  <div style="font-size:52px;margin:8px 0;">🌱</div>
+  <div style="font-size:13px;color:#4a6a4a;line-height:1.9;">用語言學校沉浸式方式學英文<br>每天學習讓植物成長<br>集滿10棵植物進圖鑑 🌳</div>
+  <div class="card" style="width:100%;text-align:left;margin-top:8px;">
+    <div class="px" style="font-size:6px;color:#7fff7f;margin-bottom:6px;">🔑 Anthropic API Key</div>
+    <div style="font-size:11px;color:#4a6a4a;line-height:1.6;">需要 API Key 才能使用 AI 功能<br>取得：console.anthropic.com</div>
+    <input type="password" id="api-inp" placeholder="sk-ant-...">
+    <div id="key-msg" style="font-size:10px;margin-top:4px;min-height:16px;"></div>
   </div>
-  <button class="btn btn-g" id="start-btn" style="max-width:240px;" onclick="beginAdventure()">開始冒險 →</button>
-  <button class="btn btn-ghost" style="max-width:240px;font-size:7px;" onclick="loadSave()">繼續上次進度</button>
+  <button class="btn btn-g" onclick="doStart()">開始冒險 →</button>
+  <button class="btn btn-ghost" onclick="doContinue()">繼續上次進度</button>
 </div>
 
-<!-- ============ SCREEN: LEVEL TEST ============ -->
-<div class="screen" id="s-leveltest">
-  <div class="topbar">
-    <div class="tb-logo">PIXEL<span style="color:var(--teal)">LINGO</span></div>
-    <div class="tb-badge">程度測驗</div>
+<!-- PAGE: LEVEL TEST -->
+<div class="page hidden" id="p-test">
+  <div style="text-align:center;padding:8px 0;">
+    <div class="px" style="font-size:9px;color:#7fff7f;margin-bottom:8px;">先讓 AI 認識你</div>
+    <div style="font-size:12px;color:#4a6a4a;line-height:1.8;">AI 老師會用英文聊幾句<br>自動判斷你的英語程度 😊</div>
   </div>
-  <div class="scroll">
-    <div style="text-align:center;padding:8px 0;">
-      <div style="font-family:var(--pixel);font-size:9px;color:var(--bright);line-height:2;margin-bottom:8px;">先讓 AI 認識你</div>
-      <div style="font-size:12px;color:var(--t2);line-height:1.8;">AI 老師會用英文跟你聊幾句<br>自動判斷你的英語程度<br>不用緊張，輕鬆回答就好 😊</div>
+  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0;">
+    <div class="lvl lvl-b">初階</div>
+    <div class="lvl lvl-m">中階</div>
+    <div class="lvl lvl-a">高階</div>
+    <div class="lvl lvl-biz">商業</div>
+  </div>
+  <div class="card" style="flex:1;">
+    <div class="px" style="font-size:6px;color:#27ae60;margin-bottom:8px;">AI 老師</div>
+    <div class="chat-box" id="test-chat">
+      <div class="msg-ai"><div class="msg-lbl">AI 老師</div>Hi! Welcome to PixelLingo! 🌱 I'm going to ask you a few questions to understand your English level. Don't worry, just answer naturally! Let's start — tell me a little about yourself. What do you do?</div>
     </div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-      <div class="lvl lvl-b">初階</div>
-      <div class="lvl lvl-m">中階</div>
-      <div class="lvl lvl-a">高階</div>
-      <div class="lvl lvl-biz">商業</div>
+    <div class="chat-row">
+      <textarea id="test-inp" placeholder="用英文回答..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTest();}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+      <button class="send-btn" onclick="sendTest()">→</button>
     </div>
-    <div class="card" style="flex:1;">
-      <div class="card-title"><span class="dot" style="background:var(--g1);"></span>AI 老師</div>
-      <div class="chat-msgs" id="test-msgs">
-        <div class="msg msg-ai">
-          <div class="msg-lbl">AI 老師</div>
-          Hi! Welcome to PixelLingo! 🌱 I'm going to ask you a few questions to understand your English level. Don't worry, just answer naturally! Let's start — tell me a little about yourself. What do you do?
-        </div>
-      </div>
-      <hr class="div">
-      <div class="chat-row">
-        <textarea class="chat-inp" id="test-inp" placeholder="用英文回答..." rows="1"
-          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTestMsg();}"
-          oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
-        <button class="btn-send" onclick="sendTestMsg()">→</button>
-      </div>
-    </div>
-    <div class="prog-wrap">
-      <div class="prog-lbl"><span>對話進度</span><span id="test-prog-lbl">0 / 5</span></div>
-      <div class="prog-track"><div class="prog-fill pf-g" id="test-prog" style="width:0%"></div></div>
-    </div>
+  </div>
+  <div style="margin-top:8px;">
+    <div style="display:flex;justify-content:space-between;font-family:'Press Start 2P',monospace;font-size:5px;color:#4a6a4a;margin-bottom:4px;"><span>對話進度</span><span id="test-prog-lbl">0/5</span></div>
+    <div class="prog-track"><div class="prog-fill" id="test-prog" style="width:0%;"></div></div>
   </div>
 </div>
 
-<!-- ============ SCREEN: LEVEL RESULT ============ -->
-<div class="screen" id="s-levelresult">
-  <div class="topbar">
-    <div class="tb-logo">PIXEL<span style="color:var(--teal)">LINGO</span></div>
-    <div class="tb-badge">測驗完成 ✓</div>
+<!-- PAGE: LEVEL RESULT -->
+<div class="page hidden" id="p-result" style="align-items:center;text-align:center;">
+  <div style="font-size:48px;margin:16px 0;">🌰</div>
+  <div class="px" style="font-size:9px;color:#7fff7f;">測驗結果</div>
+  <div class="card" style="width:100%;text-align:left;margin-top:8px;">
+    <div class="px" style="font-size:6px;color:#c8a84a;margin-bottom:8px;">你的英語程度</div>
+    <div style="text-align:center;margin-bottom:10px;"><span class="lvl" id="result-badge">中階</span></div>
+    <hr style="border:none;border-top:1px solid #1a2e1a;margin:8px 0;">
+    <div id="result-detail" style="font-size:12px;color:#4a6a4a;line-height:2;"></div>
   </div>
-  <div class="scroll" style="align-items:center;text-align:center;">
-    <div style="font-size:48px;margin:8px 0;">🌰</div>
-    <div style="font-family:var(--pixel);font-size:9px;color:var(--bright);line-height:2;">測驗結果</div>
-    <div class="card" style="width:100%;text-align:left;">
-      <div class="card-title"><span class="dot" style="background:var(--gold);"></span>你的英語程度</div>
-      <div style="text-align:center;margin-bottom:12px;">
-        <div class="lvl" id="result-lvl-badge">中階 Intermediate</div>
-      </div>
-      <hr class="div">
-      <div id="result-detail" style="font-size:12px;color:var(--t2);line-height:2;"></div>
-    </div>
-    <div class="card" style="width:100%;text-align:center;">
-      <div class="card-title" style="justify-content:center;"><span class="dot"></span>你的第一棵植物誕生了！</div>
-      <div style="font-size:44px;margin:8px 0;">🌰</div>
-      <div style="font-family:var(--pixel);font-size:8px;color:var(--g1);">松樹 · 種子階段</div>
-      <div style="font-size:12px;color:var(--t2);margin-top:8px;line-height:1.7;">每次學習都是養分<br>讓它從種子長成大樹 🌳</div>
-    </div>
-    <button class="btn btn-g" onclick="finishLevelTest()">開始我的學習旅程 →</button>
+  <div class="card" style="width:100%;margin-top:8px;text-align:center;">
+    <div class="px" style="font-size:6px;color:#7fff7f;margin-bottom:8px;">你的第一棵植物誕生！</div>
+    <div style="font-size:44px;">🌰</div>
+    <div class="px" style="font-size:7px;color:#27ae60;margin-top:6px;">松樹 · 種子</div>
+    <div style="font-size:12px;color:#4a6a4a;margin-top:6px;line-height:1.7;">每次學習都是養分<br>讓它從種子長成大樹 🌳</div>
   </div>
+  <button class="btn btn-g" onclick="finishTest()" style="margin-top:8px;">開始學習旅程 →</button>
 </div>
 
-<!-- ============ SCREEN: CHECK-IN ============ -->
-<div class="screen" id="s-checkin">
-  <div class="topbar">
-    <div class="tb-logo">PIXEL<span style="color:var(--teal)">LINGO</span></div>
-    <div id="checkin-day-badge" class="tb-badge">Day 1</div>
+<!-- PAGE: CHECKIN -->
+<div class="page hidden" id="p-checkin" style="align-items:center;text-align:center;">
+  <div class="px" style="font-size:9px;color:#7fff7f;" id="checkin-title">每日簽到！</div>
+  <div class="card" style="width:100%;margin-top:8px;">
+    <div style="font-size:64px;margin:12px 0;" id="checkin-plant">🌰</div>
+    <div class="px" style="font-size:9px;color:#c8ffc8;" id="checkin-name">松樹</div>
+    <div style="font-size:11px;color:#4a6a4a;margin-top:4px;" id="checkin-stage">種子階段</div>
+    <div style="font-size:14px;color:#27ae60;margin-top:10px;">✨ 歡迎回來！</div>
   </div>
-  <div class="scroll" style="align-items:center;text-align:center;">
-    <div style="font-family:var(--pixel);font-size:9px;color:var(--bright);margin-bottom:4px;" id="checkin-title">第 1 天簽到！</div>
-    <!-- Plant display -->
-    <div style="background:linear-gradient(180deg,var(--p2),var(--bg));border:1px solid var(--bd);border-radius:10px;padding:20px;width:100%;position:relative;overflow:hidden;">
-      <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100px;height:30px;background:radial-gradient(ellipse,rgba(46,204,113,.12) 0%,transparent 70%);pointer-events:none;"></div>
-      <div class="plant-wrap" id="checkin-plant"><!-- rendered by JS --></div>
-      <div style="font-family:var(--pixel);font-size:10px;color:#c8ffc8;margin-top:8px;" id="checkin-plant-name">松樹</div>
-      <div style="font-size:11px;color:var(--t2);margin-top:4px;" id="checkin-plant-stage">種子階段</div>
-      <div style="font-family:var(--pixel);font-size:8px;color:var(--g1);margin-top:10px;">✨ 歡迎回來！</div>
-    </div>
-    <!-- Calendar -->
-    <div class="card" style="width:100%;">
-      <div class="card-title"><span class="dot" style="background:var(--gold);"></span>連續簽到</div>
-      <div class="cal-grid" id="checkin-cal"></div>
-      <div style="margin-top:10px;">
-        <div style="font-family:var(--pixel);font-size:8px;color:var(--gold);" id="checkin-streak-lbl">🔥 連續 1 天！</div>
-        <div style="font-size:11px;color:var(--t2);margin-top:4px;" id="checkin-streak-msg">堅持每天學習，讓植物茁壯成長！</div>
-      </div>
-    </div>
-    <button class="btn btn-g" onclick="doCheckin()">領取今日養分 🌿</button>
+  <div class="card" style="width:100%;margin-top:8px;">
+    <div class="px" style="font-size:6px;color:#c8a84a;margin-bottom:10px;">連續簽到</div>
+    <div style="display:flex;gap:5px;justify-content:center;" id="cal-grid"></div>
+    <div class="px" style="font-size:7px;color:#c8a84a;margin-top:10px;" id="streak-lbl">🔥 連續 1 天</div>
   </div>
+  <button class="btn btn-g" onclick="doCheckin()" style="margin-top:8px;">領取今日養分 🌿</button>
 </div>
 
-<!-- ============ SCREEN: HOME ============ -->
-<div class="screen" id="s-home">
-  <div class="topbar">
-    <div class="tb-logo">PIXEL<span style="color:var(--teal)">LINGO</span></div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <div class="tb-badge">🔥 <span id="home-streak">0</span>天</div>
-      <div class="tb-badge" style="color:var(--teal);border-color:rgba(78,205,196,.2);">📚 <span id="home-words">0</span>字</div>
+<!-- PAGE: HOME -->
+<div class="page hidden pb80" id="p-home">
+  <div class="card" style="text-align:center;position:relative;">
+    <div class="px" style="font-size:5px;color:#4a6a4a;margin-bottom:6px;" id="home-stage">種子階段</div>
+    <div style="font-size:72px;margin:8px 0;" id="home-plant-emoji">🌰</div>
+    <div class="px" style="font-size:9px;color:#c8ffc8;" id="home-plant-name">松樹</div>
+    <div style="display:flex;gap:3px;margin:10px auto;max-width:180px;" id="stage-track"></div>
+    <div style="font-family:'Press Start 2P',monospace;font-size:4px;color:#4a6a4a;">種子▸嫩芽▸小苗▸灌木▸開花▸大樹</div>
+    <div style="max-width:200px;margin:8px auto 0;">
+      <div style="display:flex;justify-content:space-between;font-family:'Press Start 2P',monospace;font-size:5px;color:#4a6a4a;margin-bottom:3px;"><span>🌿 成長</span><span id="home-xp">0/100</span></div>
+      <div class="prog-track"><div class="prog-fill" id="home-xp-bar" style="width:0%;"></div></div>
     </div>
   </div>
-  <div class="scroll">
-    <!-- Plant zone -->
-    <div style="background:linear-gradient(180deg,var(--p2),var(--bg));border:1px solid var(--bd);border-radius:10px;padding:16px;text-align:center;position:relative;overflow:hidden;">
-      <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:120px;height:35px;background:radial-gradient(ellipse,rgba(46,204,113,.1) 0%,transparent 70%);pointer-events:none;"></div>
-      <div style="font-family:var(--pixel);font-size:6px;color:var(--t2);margin-bottom:8px;" id="home-stage-label">種子階段</div>
-      <div class="plant-wrap" id="home-plant" style="margin:0 auto;"></div>
-      <div style="font-family:var(--pixel);font-size:10px;color:#c8ffc8;margin-top:8px;" id="home-plant-name">松樹</div>
-      <div class="stage-track" style="max-width:180px;margin:10px auto 4px;">
-        <div id="sg0" class="sg sg-off"></div><div id="sg1" class="sg sg-off"></div><div id="sg2" class="sg sg-off"></div>
-        <div id="sg3" class="sg sg-off"></div><div id="sg4" class="sg sg-off"></div><div id="sg5" class="sg sg-off"></div>
-      </div>
-      <div style="font-family:var(--pixel);font-size:4px;color:var(--t2);">種子▸嫩芽▸小苗▸灌木▸開花▸大樹</div>
-      <div class="prog-wrap" style="max-width:200px;margin:8px auto 0;">
-        <div class="prog-lbl"><span>🌿 成長</span><span id="home-growth-lbl">0/100</span></div>
-        <div class="prog-track"><div class="prog-fill pf-g" id="home-growth-bar" style="width:0%"></div></div>
-      </div>
+  <div class="card" style="margin-top:4px;">
+    <div class="px" style="font-size:6px;color:#7fff7f;margin-bottom:8px;">今日課程</div>
+    <div style="font-size:11px;color:#4ecdc4;font-family:'Press Start 2P',monospace;margin-bottom:8px;" id="home-topic">點下方開始生成課程</div>
+    <div style="font-size:11px;color:#4a6a4a;margin-bottom:10px;" id="home-lvl-txt">中階 · 預計 20 分鐘</div>
+    <button class="btn btn-g" onclick="showPage('p-lesson')">開始今日學習 →</button>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:4px;">
+    <div class="card" style="flex:1;text-align:center;padding:10px 6px;">
+      <div class="px" style="font-size:12px;color:#c8a84a;" id="s-streak">0</div>
+      <div class="px" style="font-size:5px;color:#4a6a4a;margin-top:3px;">連續天</div>
     </div>
-    <!-- Today's lesson -->
-    <div class="card">
-      <div class="card-title"><span class="dot"></span>今日課程</div>
-      <div style="font-size:11px;color:var(--teal);font-family:var(--pixel);margin-bottom:8px;" id="home-lesson-topic">點擊下方開始生成</div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">
-        <span class="pill pill-g">單字</span><span class="pill pill-g">文章</span><span class="pill pill-g">文法</span><span class="pill pill-g">造句</span><span class="pill pill-g">對話</span>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
-        <div class="lvl" id="home-lvl-pill" style="font-size:6px;padding:4px 10px;">中階</div>
-        <div style="font-size:11px;color:var(--t2);">預計 20 分鐘</div>
-      </div>
-      <button class="btn btn-g" onclick="startLesson()">開始今日學習 →</button>
+    <div class="card" style="flex:1;text-align:center;padding:10px 6px;">
+      <div class="px" style="font-size:12px;color:#4ecdc4;" id="s-words">0</div>
+      <div class="px" style="font-size:5px;color:#4a6a4a;margin-top:3px;">單字數</div>
     </div>
-    <!-- Stats -->
-    <div style="display:flex;gap:8px;">
-      <div class="card" style="flex:1;text-align:center;padding:10px 6px;">
-        <div style="font-family:var(--pixel);font-size:12px;color:var(--gold);" id="stat-streak">0</div>
-        <div style="font-family:var(--pixel);font-size:5px;color:var(--t2);margin-top:3px;">連續天</div>
-      </div>
-      <div class="card" style="flex:1;text-align:center;padding:10px 6px;">
-        <div style="font-family:var(--pixel);font-size:12px;color:var(--teal);" id="stat-words">0</div>
-        <div style="font-family:var(--pixel);font-size:5px;color:var(--t2);margin-top:3px;">單字數</div>
-      </div>
-      <div class="card" style="flex:1;text-align:center;padding:10px 6px;">
-        <div style="font-family:var(--pixel);font-size:12px;color:var(--bright);" id="stat-lessons">0</div>
-        <div style="font-family:var(--pixel);font-size:5px;color:var(--t2);margin-top:3px;">完成課</div>
-      </div>
-      <div class="card" style="flex:1;text-align:center;padding:10px 6px;">
-        <div style="font-family:var(--pixel);font-size:12px;color:var(--purple);" id="stat-plants">0</div>
-        <div style="font-family:var(--pixel);font-size:5px;color:var(--t2);margin-top:3px;">植物數</div>
-      </div>
+    <div class="card" style="flex:1;text-align:center;padding:10px 6px;">
+      <div class="px" style="font-size:12px;color:#7fff7f;" id="s-lessons">0</div>
+      <div class="px" style="font-size:5px;color:#4a6a4a;margin-top:3px;">完成課</div>
     </div>
   </div>
   <div class="bnav">
-    <div class="ni on" onclick="goTo('s-home')"><div class="ni-icon">🌱</div><div class="ni-lbl">首頁</div></div>
-    <div class="ni" onclick="startLesson()"><div class="ni-icon">📖</div><div class="ni-lbl">學習</div></div>
-    <div class="ni" onclick="goToChat()"><div class="ni-icon">💬</div><div class="ni-lbl">對話</div></div>
-    <div class="ni" onclick="goTo('s-vocab')"><div class="ni-icon">📚</div><div class="ni-lbl">單字庫</div></div>
-    <div class="ni" onclick="goTo('s-encyclopedia')"><div class="ni-icon">🌿</div><div class="ni-lbl">圖鑑</div></div>
+    <div class="ni on" onclick="showPage('p-home')"><span>🌱</span><p>首頁</p></div>
+    <div class="ni" onclick="showPage('p-lesson')"><span>📖</span><p>學習</p></div>
+    <div class="ni" onclick="showPage('p-chat')"><span>💬</span><p>對話</p></div>
+    <div class="ni" onclick="showPage('p-vocab')"><span>📚</span><p>單字庫</p></div>
+    <div class="ni" onclick="showPage('p-enc')"><span>🌿</span><p>圖鑑</p></div>
   </div>
 </div>
 
-<!-- ============ SCREEN: LESSON ============ -->
-<div class="screen" id="s-lesson">
-  <div class="topbar">
-    <div class="tb-back" onclick="goTo('s-home')">← 返回</div>
-    <div style="font-family:var(--pixel);font-size:7px;color:var(--bright);" id="lesson-topic-title">載入中</div>
-    <div class="tb-badge">+🌿</div>
+<!-- PAGE: LESSON -->
+<div class="page hidden pb80" id="p-lesson">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <div style="font-size:13px;color:#4a6a4a;cursor:pointer;" onclick="showPage('p-home')">← 返回</div>
+    <div class="px" style="font-size:7px;color:#7fff7f;" id="lesson-title">今日課程</div>
+    <div style="font-size:11px;color:#27ae60;">+🌿</div>
   </div>
-  <div class="scroll" id="lesson-scroll">
-    <!-- Steps -->
-    <div>
-      <div class="steps" id="lesson-steps">
-        <div class="st st-todo" id="ls0"></div><div class="st st-todo" id="ls1"></div>
-        <div class="st st-todo" id="ls2"></div><div class="st st-todo" id="ls3"></div><div class="st st-todo" id="ls4"></div>
-      </div>
-      <div class="step-lbls">
-        <span id="lslbl0">單字</span><span id="lslbl1">文章</span><span id="lslbl2">文法</span><span id="lslbl3">造句</span><span id="lslbl4">對話</span>
-      </div>
-    </div>
+  <div class="steps" id="lesson-steps">
+    <div class="st" id="st0"></div><div class="st" id="st1"></div>
+    <div class="st" id="st2"></div><div class="st" id="st3"></div><div class="st" id="st4"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-family:'Press Start 2P',monospace;font-size:4px;color:#4a6a4a;margin-bottom:8px;">
+    <span id="stl0">單字</span><span id="stl1">文章</span><span id="stl2">文法</span><span id="stl3">造句</span><span id="stl4">對話</span>
+  </div>
 
-    <!-- Generate -->
-    <div id="lesson-gen">
-      <button class="btn btn-g" onclick="generateLesson()" style="font-size:9px;padding:16px;">✦ 生成今日課程 ✦</button>
-      <div style="font-size:11px;color:var(--t2);text-align:center;margin-top:8px;">AI 自動選取時事，依你的程度出題</div>
-    </div>
+  <!-- Gen button -->
+  <div id="lesson-gen">
+    <button class="btn btn-g" style="font-size:9px;padding:16px;" onclick="genLesson()">✦ 生成今日課程 ✦</button>
+    <div style="font-size:11px;color:#4a6a4a;text-align:center;margin-top:8px;">AI 自動選取時事，依程度出題</div>
+  </div>
 
-    <!-- STEP 1: Vocab -->
-    <div class="card" id="step-vocab" style="display:none;">
-      <div class="card-title"><span class="dot" style="background:var(--teal);"></span>重點單字</div>
-      <div id="vocab-list" class="vrow" style="display:block;padding:0;border:none;"></div>
-      <button class="btn btn-g" style="margin-top:12px;" onclick="nextStep(2)">下一步：閱讀文章 →</button>
-    </div>
+  <!-- Step 1: Vocab -->
+  <div class="card hidden" id="step-vocab">
+    <div class="px" style="font-size:6px;color:#4ecdc4;margin-bottom:10px;">■ 重點單字</div>
+    <div id="vocab-items"></div>
+    <button class="btn btn-g" onclick="goStep(2)" style="margin-top:12px;">下一步：閱讀文章 →</button>
+  </div>
 
-    <!-- STEP 2: Article -->
-    <div class="card" id="step-article" style="display:none;">
-      <div class="card-title"><span class="dot" style="background:var(--gold);"></span>今日文章</div>
-      <div id="article-text" style="font-size:13px;line-height:1.9;color:var(--text);border-left:2px solid var(--g2);padding-left:10px;"></div>
-      <div id="article-topic-lbl" style="font-size:10px;color:var(--t2);margin-top:8px;"></div>
-      <button class="btn btn-g" style="margin-top:12px;" onclick="nextStep(3)">下一步：文法學習 →</button>
-    </div>
+  <!-- Step 2: Article -->
+  <div class="card hidden" id="step-article">
+    <div class="px" style="font-size:6px;color:#c8a84a;margin-bottom:10px;">■ 今日文章</div>
+    <div id="article-body" style="font-size:15px;line-height:1.9;border-left:2px solid #27ae60;padding-left:10px;"></div>
+    <div id="article-speak" style="margin-top:8px;"></div>
+    <button class="btn btn-g" onclick="goStep(3)" style="margin-top:12px;">下一步：文法學習 →</button>
+  </div>
 
-    <!-- STEP 3: Grammar -->
-    <div class="card" id="step-grammar" style="display:none;">
-      <div class="card-title"><span class="dot" style="background:var(--purple);"></span>文法重點</div>
-      <div id="grammar-content"></div>
-      <button class="btn btn-g" style="margin-top:12px;" onclick="nextStep(4)">下一步：造句練習 →</button>
-    </div>
+  <!-- Step 3: Grammar -->
+  <div class="card hidden" id="step-grammar">
+    <div class="px" style="font-size:6px;color:#8a4acc;margin-bottom:10px;">■ 文法重點</div>
+    <div id="grammar-body"></div>
+    <button class="btn btn-g" onclick="goStep(4)" style="margin-top:12px;">下一步：造句練習 →</button>
+  </div>
 
-    <!-- STEP 4: Sentence -->
-    <div class="card" id="step-sentence" style="display:none;">
-      <div class="card-title"><span class="dot" style="background:var(--g1);"></span>造句練習</div>
-      <div id="sentence-prompt" style="font-size:12px;color:var(--t2);margin-bottom:10px;line-height:1.7;"></div>
-      <textarea class="inp" id="sentence-inp" placeholder="用今天學的單字或文法造句..."></textarea>
-      <button class="btn btn-g" style="margin-top:8px;" onclick="checkSentence()">提交批改 ✓</button>
-      <div class="feedback" id="sentence-feedback"></div>
-      <button class="btn btn-ghost" id="goto-chat-btn" style="display:none;margin-top:8px;font-size:7px;" onclick="nextStep(5)">完成！進入 AI 對話練習 →</button>
+  <!-- Step 4: Sentence -->
+  <div class="card hidden" id="step-sentence">
+    <div class="px" style="font-size:6px;color:#27ae60;margin-bottom:10px;">■ 造句練習</div>
+    <div id="sentence-prompt" style="font-size:13px;color:#4a6a4a;margin-bottom:10px;line-height:1.7;"></div>
+    <textarea id="sentence-inp" placeholder="用今天學的單字或文法造句..." style="min-height:80px;"></textarea>
+    <button class="btn btn-g" onclick="checkSentence()" style="margin-top:8px;">提交批改 ✓</button>
+    <div class="feedback hidden" id="sentence-fb"></div>
+    <button class="btn btn-ghost hidden" id="go-chat-btn" onclick="startChat()" style="margin-top:8px;">完成！去 AI 對話練習 →</button>
+  </div>
+
+  <div class="bnav">
+    <div class="ni" onclick="showPage('p-home')"><span>🌱</span><p>首頁</p></div>
+    <div class="ni on"><span>📖</span><p>學習</p></div>
+    <div class="ni" onclick="showPage('p-chat')"><span>💬</span><p>對話</p></div>
+    <div class="ni" onclick="showPage('p-vocab')"><span>📚</span><p>單字庫</p></div>
+    <div class="ni" onclick="showPage('p-enc')"><span>🌿</span><p>圖鑑</p></div>
+  </div>
+</div>
+
+<!-- PAGE: CHAT -->
+<div class="page hidden pb80" id="p-chat">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <div style="font-size:13px;color:#4a6a4a;cursor:pointer;" onclick="showPage('p-home')">← 返回</div>
+    <div class="px" style="font-size:7px;color:#7fff7f;">AI 對話</div>
+    <div style="font-size:10px;color:#4a6a4a;" id="chat-lvl">中階</div>
+  </div>
+  <div style="background:rgba(10,30,10,.8);border:1px solid rgba(46,204,113,.1);border-radius:6px;padding:8px 11px;margin-bottom:8px;">
+    <div class="px" style="font-size:5px;color:#4a6a4a;">今日主題</div>
+    <div style="font-size:12px;color:#4ecdc4;margin-top:2px;" id="chat-topic">完成學習後開放對話</div>
+  </div>
+  <div class="card" style="flex:1;">
+    <div class="chat-box" id="chat-msgs">
+      <div class="msg-ai"><div class="msg-lbl">AI 老師</div>Hi! Complete today's lesson first, then let's practice together! 😊</div>
+    </div>
+    <hr style="border:none;border-top:1px solid #1a2e1a;margin:10px 0;">
+    <div class="chat-row">
+      <textarea id="chat-inp" placeholder="用英文輸入..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+      <button class="send-btn" onclick="sendChat()">→</button>
     </div>
   </div>
   <div class="bnav">
-    <div class="ni" onclick="goTo('s-home')"><div class="ni-icon">🌱</div><div class="ni-lbl">首頁</div></div>
-    <div class="ni on"><div class="ni-icon">📖</div><div class="ni-lbl">學習</div></div>
-    <div class="ni" onclick="goToChat()"><div class="ni-icon">💬</div><div class="ni-lbl">對話</div></div>
-    <div class="ni" onclick="goTo('s-vocab')"><div class="ni-icon">📚</div><div class="ni-lbl">單字庫</div></div>
-    <div class="ni" onclick="goTo('s-encyclopedia')"><div class="ni-icon">🌿</div><div class="ni-lbl">圖鑑</div></div>
+    <div class="ni" onclick="showPage('p-home')"><span>🌱</span><p>首頁</p></div>
+    <div class="ni" onclick="showPage('p-lesson')"><span>📖</span><p>學習</p></div>
+    <div class="ni on"><span>💬</span><p>對話</p></div>
+    <div class="ni" onclick="showPage('p-vocab')"><span>📚</span><p>單字庫</p></div>
+    <div class="ni" onclick="showPage('p-enc')"><span>🌿</span><p>圖鑑</p></div>
   </div>
 </div>
 
-<!-- ============ SCREEN: CHAT ============ -->
-<div class="screen" id="s-chat">
-  <div class="topbar">
-    <div class="tb-back" onclick="goTo('s-home')">← 返回</div>
-    <div style="font-family:var(--pixel);font-size:7px;color:var(--bright);">AI 對話練習</div>
-    <div class="tb-badge" id="chat-lvl-badge">中階</div>
+<!-- PAGE: VOCAB -->
+<div class="page hidden pb80" id="p-vocab">
+  <div class="px" style="font-size:8px;color:#7fff7f;margin-bottom:8px;">單字庫</div>
+  <div style="background:linear-gradient(135deg,#0f1e08,#182a0a);border:1px solid rgba(200,168,74,.15);border-radius:8px;padding:12px;margin-bottom:8px;">
+    <div class="px" style="font-size:6px;color:#c8a84a;margin-bottom:10px;">📊 學習週報</div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <div style="flex:1;text-align:center;"><div class="px" style="font-size:14px;color:#7fff7f;" id="r-days">0</div><div style="font-size:9px;color:#4a6a4a;">天簽到</div></div>
+      <div style="flex:1;text-align:center;"><div class="px" style="font-size:14px;color:#4ecdc4;" id="r-words">0</div><div style="font-size:9px;color:#4a6a4a;">新單字</div></div>
+      <div style="flex:1;text-align:center;"><div class="px" style="font-size:14px;color:#c8a84a;" id="r-lessons">0</div><div style="font-size:9px;color:#4a6a4a;">完成課</div></div>
+    </div>
   </div>
-  <div class="scroll">
-    <div style="background:rgba(10,30,10,.8);border:1px solid rgba(46,204,113,.1);border-radius:6px;padding:8px 11px;display:flex;align-items:center;gap:8px;">
-      <div style="font-size:12px;">📌</div>
-      <div>
-        <div style="font-family:var(--pixel);font-size:5px;color:var(--t2);">今日主題</div>
-        <div style="font-size:11px;color:var(--teal);margin-top:2px;" id="chat-topic-display">完成學習後開放對話</div>
-      </div>
-    </div>
-    <div class="card" style="flex:1;">
-      <div class="chat-msgs" id="chat-msgs">
-        <div class="msg msg-ai">
-          <div class="msg-lbl">AI 老師</div>
-          Hi! I'm your English conversation partner. Complete today's lesson first, then let's practice together! 😊
-        </div>
-      </div>
-      <hr class="div">
-      <div class="chat-row">
-        <textarea class="chat-inp" id="chat-inp" placeholder="用英文輸入..." rows="1"
-          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"
-          oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
-        <button class="btn-send" onclick="sendChat()">→</button>
-      </div>
-    </div>
+  <div class="card">
+    <div class="px" style="font-size:6px;color:#7fff7f;margin-bottom:8px;">我的單字</div>
+    <div id="vocab-lib"><div style="font-size:13px;color:#4a6a4a;text-align:center;padding:20px;">完成第一堂課後自動收錄 📖</div></div>
   </div>
   <div class="bnav">
-    <div class="ni" onclick="goTo('s-home')"><div class="ni-icon">🌱</div><div class="ni-lbl">首頁</div></div>
-    <div class="ni" onclick="startLesson()"><div class="ni-icon">📖</div><div class="ni-lbl">學習</div></div>
-    <div class="ni on"><div class="ni-icon">💬</div><div class="ni-lbl">對話</div></div>
-    <div class="ni" onclick="goTo('s-vocab')"><div class="ni-icon">📚</div><div class="ni-lbl">單字庫</div></div>
-    <div class="ni" onclick="goTo('s-encyclopedia')"><div class="ni-icon">🌿</div><div class="ni-lbl">圖鑑</div></div>
+    <div class="ni" onclick="showPage('p-home')"><span>🌱</span><p>首頁</p></div>
+    <div class="ni" onclick="showPage('p-lesson')"><span>📖</span><p>學習</p></div>
+    <div class="ni" onclick="showPage('p-chat')"><span>💬</span><p>對話</p></div>
+    <div class="ni on"><span>📚</span><p>單字庫</p></div>
+    <div class="ni" onclick="showPage('p-enc')"><span>🌿</span><p>圖鑑</p></div>
   </div>
 </div>
 
-<!-- ============ SCREEN: VOCAB ============ -->
-<div class="screen" id="s-vocab">
-  <div class="topbar">
-    <div class="tb-logo">單字庫</div>
-    <div class="tb-badge">共 <span id="vocab-count">0</span> 個</div>
-  </div>
-  <div class="scroll">
-    <!-- Weekly report -->
-    <div style="background:linear-gradient(135deg,#0f1e08,#182a0a);border:1px solid rgba(200,168,74,.15);border-radius:8px;padding:12px;">
-      <div style="font-family:var(--pixel);font-size:7px;color:var(--gold);margin-bottom:10px;">📊 學習週報</div>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <div style="flex:1;text-align:center;">
-          <div style="font-family:var(--pixel);font-size:14px;color:var(--bright);" id="report-days">0</div>
-          <div style="font-size:9px;color:var(--t2);">天簽到</div>
-        </div>
-        <div style="flex:1;text-align:center;">
-          <div style="font-family:var(--pixel);font-size:14px;color:var(--teal);" id="report-words">0</div>
-          <div style="font-size:9px;color:var(--t2);">新單字</div>
-        </div>
-        <div style="flex:1;text-align:center;">
-          <div style="font-family:var(--pixel);font-size:14px;color:var(--gold);" id="report-lessons">0</div>
-          <div style="font-size:9px;color:var(--t2);">完成課</div>
-        </div>
-      </div>
-      <div class="prog-wrap">
-        <div class="prog-lbl"><span style="color:var(--g1);">🌿 植物本週成長</span><span id="report-growth" style="color:var(--gold);">+0</span></div>
-        <div class="prog-track"><div class="prog-fill pf-g" id="report-growth-bar" style="width:0%"></div></div>
-      </div>
-    </div>
-    <!-- Filter -->
-    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;">
-      <div onclick="filterVocab('all')" id="filter-all" style="background:rgba(46,204,113,.15);border:1px solid rgba(46,204,113,.3);border-radius:8px;padding:4px 10px;font-family:var(--pixel);font-size:5px;color:var(--bright);white-space:nowrap;cursor:pointer;">全部</div>
-      <div onclick="filterVocab('noun')" id="filter-noun" style="background:transparent;border:1px solid var(--bd);border-radius:8px;padding:4px 10px;font-family:var(--pixel);font-size:5px;color:var(--t2);white-space:nowrap;cursor:pointer;">名詞</div>
-      <div onclick="filterVocab('verb')" id="filter-verb" style="background:transparent;border:1px solid var(--bd);border-radius:8px;padding:4px 10px;font-family:var(--pixel);font-size:5px;color:var(--t2);white-space:nowrap;cursor:pointer;">動詞</div>
-      <div onclick="filterVocab('adj')" id="filter-adj" style="background:transparent;border:1px solid var(--bd);border-radius:8px;padding:4px 10px;font-family:var(--pixel);font-size:5px;color:var(--t2);white-space:nowrap;cursor:pointer;">形容詞</div>
-    </div>
-    <div class="card">
-      <div class="card-title"><span class="dot"></span>我的單字</div>
-      <div id="vocab-library-list">
-        <div style="font-size:12px;color:var(--t2);text-align:center;padding:24px 0;">完成第一堂課後，單字會自動收錄 📖</div>
-      </div>
+<!-- PAGE: ENCYCLOPEDIA -->
+<div class="page hidden pb80" id="p-enc">
+  <div class="px" style="font-size:8px;color:#7fff7f;margin-bottom:8px;">植物圖鑑</div>
+  <div class="card" style="text-align:center;margin-bottom:8px;">
+    <div class="px" style="font-size:5px;color:#4a6a4a;margin-bottom:6px;">🌱 目前培育中</div>
+    <div style="font-size:64px;margin:8px 0;" id="enc-emoji">🌰</div>
+    <div class="px" style="font-size:8px;color:#c8ffc8;" id="enc-name">松樹</div>
+    <div style="font-size:11px;color:#4a6a4a;margin-top:3px;" id="enc-stage">種子階段</div>
+    <div style="max-width:200px;margin:8px auto 0;">
+      <div style="display:flex;justify-content:space-between;font-family:'Press Start 2P',monospace;font-size:5px;color:#4a6a4a;margin-bottom:3px;"><span>成長</span><span id="enc-xp">0/100</span></div>
+      <div class="prog-track"><div class="prog-fill" id="enc-bar" style="width:0%;"></div></div>
     </div>
   </div>
+  <div class="px" style="font-size:6px;color:#7fff7f;margin-bottom:8px;">收藏圖鑑</div>
+  <div class="enc-grid" id="enc-grid"></div>
   <div class="bnav">
-    <div class="ni" onclick="goTo('s-home')"><div class="ni-icon">🌱</div><div class="ni-lbl">首頁</div></div>
-    <div class="ni" onclick="startLesson()"><div class="ni-icon">📖</div><div class="ni-lbl">學習</div></div>
-    <div class="ni" onclick="goToChat()"><div class="ni-icon">💬</div><div class="ni-lbl">對話</div></div>
-    <div class="ni on"><div class="ni-icon">📚</div><div class="ni-lbl">單字庫</div></div>
-    <div class="ni" onclick="goTo('s-encyclopedia')"><div class="ni-icon">🌿</div><div class="ni-lbl">圖鑑</div></div>
+    <div class="ni" onclick="showPage('p-home')"><span>🌱</span><p>首頁</p></div>
+    <div class="ni" onclick="showPage('p-lesson')"><span>📖</span><p>學習</p></div>
+    <div class="ni" onclick="showPage('p-chat')"><span>💬</span><p>對話</p></div>
+    <div class="ni" onclick="showPage('p-vocab')"><span>📚</span><p>單字庫</p></div>
+    <div class="ni on"><span>🌿</span><p>圖鑑</p></div>
   </div>
 </div>
-
-<!-- ============ SCREEN: ENCYCLOPEDIA ============ -->
-<div class="screen" id="s-encyclopedia">
-  <div class="topbar">
-    <div class="tb-logo">植物圖鑑</div>
-    <div class="tb-badge"><span id="enc-count">0</span> / 10 🌿</div>
-  </div>
-  <div class="scroll">
-    <!-- Current plant -->
-    <div style="background:linear-gradient(180deg,var(--p2),var(--bg));border:1px solid rgba(46,204,113,.2);border-radius:10px;padding:14px;text-align:center;position:relative;overflow:hidden;">
-      <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100px;height:25px;background:radial-gradient(ellipse,rgba(46,204,113,.12) 0%,transparent 70%);pointer-events:none;"></div>
-      <div style="font-family:var(--pixel);font-size:5px;color:var(--t2);margin-bottom:8px;">🌱 目前培育中</div>
-      <div class="plant-wrap" id="enc-current-plant" style="margin:0 auto 6px;"></div>
-      <div style="font-family:var(--pixel);font-size:9px;color:var(--bright);" id="enc-plant-name">松樹</div>
-      <div style="font-size:10px;color:var(--t2);margin-top:3px;" id="enc-plant-stage">種子階段</div>
-      <div class="prog-wrap" style="max-width:200px;margin:8px auto 0;">
-        <div class="prog-lbl"><span>成長進度</span><span id="enc-growth-lbl">0/100</span></div>
-        <div class="prog-track"><div class="prog-fill pf-g" id="enc-growth-bar" style="width:0%"></div></div>
-      </div>
-    </div>
-    <!-- Grid -->
-    <div style="font-family:var(--pixel);font-size:7px;color:var(--bright);margin-bottom:4px;">收藏圖鑑</div>
-    <div class="enc-grid" id="enc-grid"></div>
-    <!-- Legend -->
-    <div style="display:flex;gap:12px;justify-content:center;font-family:var(--pixel);font-size:5px;color:var(--t2);">
-      <span style="color:var(--g1);">⭐ 已完成</span>
-      <span style="color:var(--gold);">▶ 培育中</span>
-      <span>🔒 未解鎖</span>
-    </div>
-  </div>
-  <div class="bnav">
-    <div class="ni" onclick="goTo('s-home')"><div class="ni-icon">🌱</div><div class="ni-lbl">首頁</div></div>
-    <div class="ni" onclick="startLesson()"><div class="ni-icon">📖</div><div class="ni-lbl">學習</div></div>
-    <div class="ni" onclick="goToChat()"><div class="ni-icon">💬</div><div class="ni-lbl">對話</div></div>
-    <div class="ni" onclick="goTo('s-vocab')"><div class="ni-icon">📚</div><div class="ni-lbl">單字庫</div></div>
-    <div class="ni on"><div class="ni-icon">🌿</div><div class="ni-lbl">圖鑑</div></div>
-  </div>
-</div>
-
-<!-- ============ EVOLUTION MODAL ============ -->
-<div class="modal-overlay" id="evo-modal" style="display:none;">
-  <div class="modal">
-    <div style="font-family:var(--pixel);font-size:8px;color:var(--t2);margin-bottom:16px;">✨ 進化！</div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:16px;">
-      <div style="text-align:center;opacity:.5;">
-        <div style="font-size:32px;" id="evo-from">🌰</div>
-        <div style="font-family:var(--pixel);font-size:5px;color:var(--t2);margin-top:4px;" id="evo-from-lbl">種子</div>
-      </div>
-      <div style="font-family:var(--pixel);font-size:12px;color:var(--g1);">→</div>
-      <div style="text-align:center;">
-        <div style="font-size:48px;filter:drop-shadow(0 0 10px rgba(127,255,127,.5));" id="evo-to">🌱</div>
-        <div style="font-family:var(--pixel);font-size:6px;color:var(--bright);margin-top:4px;" id="evo-to-lbl">嫩芽</div>
-      </div>
-    </div>
-    <div style="font-family:var(--pixel);font-size:10px;color:var(--bright);text-shadow:0 0 12px rgba(127,255,127,.4);line-height:1.8;margin-bottom:16px;" id="evo-title">松樹成長了！</div>
-    <div style="background:rgba(46,204,113,.06);border:1px solid rgba(46,204,113,.15);border-radius:6px;padding:10px;margin-bottom:16px;">
-      <div style="font-size:11px;color:var(--t2);line-height:2;" id="evo-rewards"></div>
-    </div>
-    <button class="btn btn-g" onclick="closeEvoModal()">繼續學習 →</button>
-  </div>
-</div>
-
-</div><!-- end app -->
 
 <script>
-// ========== DATA ==========
-const PLANTS = [
-  {id:'pine',  name:'松樹',  emoji:'🌲', unlock:0,  desc:'四季常綠，堅韌不拔'},
-  {id:'willow',name:'柳樹',  emoji:'🌿', unlock:6,  desc:'隨風搖曳，溫柔靈動'},
-  {id:'cherry',name:'櫻花樹',emoji:'🌸', unlock:12, desc:'短暫卻燦爛，美麗動人'},
-  {id:'bamboo',name:'竹子',  emoji:'🎋', unlock:20, desc:'節節高升，意志堅定'},
-  {id:'cactus',name:'仙人掌',emoji:'🌵', unlock:30, desc:'沙漠奇蹟，獨立自強'},
-  {id:'maple', name:'楓樹',  emoji:'🍁', unlock:40, desc:'秋日之王，色彩斑斕'},
-  {id:'palm',  name:'椰子樹',emoji:'🌴', unlock:52, desc:'熱帶風情，自由奔放'},
-  {id:'cotton',name:'木棉花',emoji:'🌺', unlock:65, desc:'英雄之花，熱情似火'},
-  {id:'shroom',name:'神秘蘑菇',emoji:'🍄',unlock:80, desc:'神秘奇幻，魔法加持'},
-  {id:'world', name:'世界樹',emoji:'✨', unlock:100,desc:'傳說之樹，知識之源'},
+// ===== DATA =====
+var PLANTS = [
+  {name:'松樹',e:'🌰🌱🪴🌿🌸🌲',unlock:0},
+  {name:'柳樹',e:'🌰🌱🪴🌿🌸🌿',unlock:6},
+  {name:'櫻花樹',e:'🌰🌱🪴🌿🌸🌸',unlock:12},
+  {name:'竹子',e:'🌰🌱🪴🌿🌸🎋',unlock:20},
+  {name:'仙人掌',e:'🌰🌱🪴🌿🌸🌵',unlock:30},
+  {name:'楓樹',e:'🌰🌱🪴🌿🌸🍁',unlock:40},
+  {name:'椰子樹',e:'🌰🌱🪴🌿🌸🌴',unlock:52},
+  {name:'木棉花',e:'🌰🌱🪴🌿🌸🌺',unlock:65},
+  {name:'神秘蘑菇',e:'🌰🌱🪴🌿🌸🍄',unlock:80},
+  {name:'世界樹',e:'🌰🌱🪴🌿🌸✨',unlock:100},
 ];
-const STAGES = [
-  {name:'種子',  emoji:'🌰', xp:0},
-  {name:'嫩芽',  emoji:'🌱', xp:15},
-  {name:'小苗',  emoji:'🪴', xp:30},
-  {name:'灌木',  emoji:'🌿', xp:50},
-  {name:'開花樹',emoji:'🌸', xp:75},
-  {name:'大樹',  emoji:'🌳', xp:100},
-];
-const LEVEL_INFO = {
+var STAGE_NAMES = ['種子','嫩芽','小苗','灌木','開花樹','大樹'];
+var LEVEL_INFO = {
   beginner:{label:'初階 Beginner',cls:'lvl-b',detail:'✅ 基礎問候與日常對話\n✅ 簡單句型掌握\n🔸 詞彙量待擴充\n🔸 語法基礎待加強'},
   intermediate:{label:'中階 Intermediate',cls:'lvl-m',detail:'✅ 日常對話流暢\n✅ 基礎文法掌握\n🔸 進階詞彙待加強\n🔸 商業英文待發展'},
-  advanced:{label:'高階 Advanced',cls:'lvl-a',detail:'✅ 各類話題表達自如\n✅ 複雜句型靈活運用\n🔸 學術英文待提升\n🔸 細微語氣差異待掌握'},
+  advanced:{label:'高階 Advanced',cls:'lvl-a',detail:'✅ 各類話題自如表達\n✅ 複雜句型靈活運用\n🔸 學術英文待提升\n🔸 細微語氣差異待掌握'},
   business:{label:'商業 Business',cls:'lvl-biz',detail:'✅ 專業商業溝通\n✅ 正式書面英文\n🔸 跨文化溝通技巧\n🔸 談判語言待精進'},
 };
 
-// ========== STATE ==========
-let S = {
-  level: null,         // beginner/intermediate/advanced/business
-  currentPlant: 0,     // index in PLANTS
-  plantXP: 0,          // 0-100 within current plant
-  plantStage: 0,       // 0-5
-  completedPlants: [], // indices
-  streak: 0,
-  lastCheckin: null,
-  checkinDays: [],     // array of date strings
-  totalLessons: 0,
-  totalWords: 0,
-  vocabLib: [],        // all words collected
-  lesson: null,        // current lesson data
-  lessonStep: 0,       // 0=not started, 1-5
-  chatHistory: [],
-  chatReady: false,
-  testMsgCount: 0,
-  weekGrowth: 0,
-  weekStartDate: null,
+// ===== STATE =====
+var G = {
+  key:'', level:'intermediate',
+  plantIdx:0, plantXP:0, plantStage:0, doneP:[],
+  streak:0, lastCheckin:'', checkinDays:[],
+  lessons:0, vocabLib:[], lesson:null, lessonStep:0,
+  chatHistory:[], chatReady:false, testCount:0, testHistory:[],
 };
 
-// ========== PIXEL PLANT RENDERER ==========
-// Returns HTML string for pixel plant at given stage
-function renderPlantHTML(plantIdx, stage, size=6) {
-  // Pixel colors
-  const G = ['#2ecc71','#27ae60','#1e8449'];
-  const S_ = '#8B6914', S2='#7a5c10', S3='#6B5010';
-  const T = ['#3a2a0a','#2a1a04','#1a0e02'];
-  const E = stage === 0 ? '#7a5c10' : G[0]; // seed color
-  const w = size, h = size;
-
-  // Different plants get different colors / shapes via stage
-  // We render a 9x9 pixel grid
-  // Stage 0: seed, 1: sprout, 2: small plant, 3: bush, 4: flowering, 5: big tree
-  const grids = {
-    0: [ // Seed
-      [0,0,0,0,0,0,0,0,0],
-      [0,0,0,T[0],T[0],T[0],0,0,0],
-      [0,0,T[0],'#9a7820','#c8a830','#9a7820',T[0],0,0],
-      [0,T[0],'#b89030','#d4b840','#e0c850','#d4b840',T[0],0,0],
-      [0,T[0],'#9a7820','#c8a830','#d4b840','#c8a830',T[0],0,0],
-      [0,0,T[0],T[0],T[0],T[0],T[0],0,0],
-      [T[1],T[0],T[0],T[0],T[0],T[0],T[0],T[1],0],
-      [0,T[2],T[1],T[1],T[1],T[1],T[2],0,0],
-      [0,0,0,0,0,0,0,0,0],
-    ],
-    1: [ // Sprout
-      [0,0,0,0,G[0],0,0,0,0],
-      [0,0,0,G[1],G[0],G[1],0,0,0],
-      [0,0,G[2],G[0],G[1],G[0],G[2],0,0],
-      [0,0,0,G[1],G[0],G[1],0,0,0],
-      [0,0,0,0,G[1],0,0,0,0],
-      [0,0,0,0,G[1],0,0,0,0],
-      [T[0],T[0],T[0],T[0],T[0],T[0],T[0],T[0],0],
-      [0,T[1],T[0],T[0],T[0],T[0],T[1],0,0],
-      [0,0,0,0,0,0,0,0,0],
-    ],
-    2: [ // Small plant
-      [0,0,G[0],G[1],G[0],G[1],G[0],0,0],
-      [0,G[2],G[0],G[1],G[0],G[1],G[0],G[2],0],
-      [G[2],G[0],G[1],G[0],G[2],G[0],G[1],G[0],G[2]],
-      [0,G[2],G[0],G[1],G[0],G[1],G[0],G[2],0],
-      [0,0,0,0,S_,0,0,0,0],
-      [0,0,0,0,S2,0,0,0,0],
-      [T[0],T[0],T[0],T[0],T[0],T[0],T[0],T[0],0],
-      [0,T[1],T[0],T[0],T[0],T[0],T[1],0,0],
-      [0,0,0,0,0,0,0,0,0],
-    ],
-    3: [ // Bush
-      [0,G[2],G[0],G[1],G[0],G[1],G[0],G[2],0],
-      [G[2],G[0],G[1],G[0],G[1],G[0],G[1],G[0],G[2]],
-      [G[0],G[1],G[0],G[2],G[0],G[2],G[0],G[1],G[0]],
-      [G[2],G[0],G[2],G[0],G[1],G[0],G[2],G[0],G[2]],
-      [0,G[2],G[0],G[1],G[0],G[1],G[0],G[2],0],
-      [0,0,0,S_,S2,S_,0,0,0],
-      [T[0],T[0],T[0],T[0],T[0],T[0],T[0],T[0],0],
-      [0,T[1],T[0],T[0],T[0],T[0],T[1],0,0],
-      [0,0,0,0,0,0,0,0,0],
-    ],
-    4: [ // Flowering
-      [0,0,G[0],'#e87cba',G[0],'#e87cba',G[0],0,0],
-      [0,G[2],G[0],G[1],G[0],G[1],G[0],G[2],0],
-      [G[2],'#e87cba',G[1],G[0],G[2],G[0],G[1],'#e87cba',G[2]],
-      [G[0],G[1],G[0],G[2],G[0],G[2],G[0],G[1],G[0]],
-      [0,G[2],G[1],G[0],G[1],G[0],G[1],G[2],0],
-      [0,0,0,S_,S2,S_,0,0,0],
-      [0,0,S_,S3,S2,S3,S_,0,0],
-      [T[0],T[0],T[0],T[0],T[0],T[0],T[0],T[0],0],
-      [0,T[1],T[0],T[0],T[0],T[0],T[1],0,0],
-    ],
-    5: [ // Big tree
-      [0,0,G[2],G[0],G[1],G[0],G[2],0,0],
-      [0,G[2],G[0],G[1],G[0],G[1],G[0],G[2],0],
-      [G[2],G[0],G[1],G[0],G[2],G[0],G[1],G[0],G[2]],
-      [G[0],G[2],G[0],G[2],G[0],G[2],G[0],G[2],G[0]],
-      [G[2],G[0],G[2],G[0],G[1],G[0],G[2],G[0],G[2]],
-      [0,G[2],G[0],G[1],G[0],G[1],G[0],G[2],0],
-      [0,0,S_,S2,S2,S2,S_,0,0],
-      [T[0],T[0],T[0],T[0],T[0],T[0],T[0],T[0],0],
-      [0,T[1],T[0],T[0],T[0],T[0],T[1],0,0],
-    ],
-  };
-
-  const grid = grids[Math.min(stage, 5)];
-  let html = `<div class="plant-grid" style="grid-template-columns:repeat(9,${w}px);grid-template-rows:repeat(9,${h}px);">`;
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
-      const color = grid[r][c];
-      html += `<div style="${color ? 'background:'+color+';' : ''}"></div>`;
-    }
+// ===== CORE: PAGE SWITCHING =====
+function showPage(id) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].style.display = 'none';
   }
-  html += '</div>';
-  html += `<div class="plant-glow" style="width:${w*7}px;height:${h*1.5}px;"></div>`;
-  return html;
-}
-
-// ========== NAVIGATION ==========
-function goTo(id) {
-  var screens = document.querySelectorAll('.screen');
-  for (var i = 0; i < screens.length; i++) {
-    screens[i].style.display = 'none';
+  var t = document.getElementById(id);
+  if (t) {
+    t.style.display = 'flex';
+    t.style.flexDirection = 'column';
+    window.scrollTo(0,0);
   }
-  var target = document.getElementById(id);
-  if (target) {
-    target.style.display = 'flex';
-    window.scrollTo(0, 0);
+  // Update nav
+  var nav = ['p-home','p-lesson','p-chat','p-vocab','p-enc'];
+  var icons = document.querySelectorAll('.bnav .ni');
+  for (var j = 0; j < icons.length; j++) {
+    icons[j].classList.remove('on');
+    if (nav[j] === id) icons[j].classList.add('on');
   }
 }
 
-function loadSave() {
-  // Restore API key first
-  const keyVal = document.getElementById('api-key-input').value.trim();
-  if (keyVal.startsWith('sk-ant-')) { API_KEY = keyVal; localStorage.setItem('pl_apikey', keyVal); }
-  else {
-    const savedKey = localStorage.getItem('pl_apikey');
-    if (savedKey) { API_KEY = savedKey; }
+// ===== SAVE/LOAD =====
+function save() { try { localStorage.setItem('pl_g', JSON.stringify(G)); } catch(e){} }
+function load() {
+  try {
+    var d = localStorage.getItem('pl_g');
+    if (d) { var p = JSON.parse(d); for (var k in p) G[k] = p[k]; }
+  } catch(e){}
+}
+
+// ===== WELCOME =====
+function doStart() {
+  var val = document.getElementById('api-inp').value.trim();
+  var saved = localStorage.getItem('pl_key') || '';
+  var key = val || saved;
+  if (!key || !key.startsWith('sk-ant-')) {
+    document.getElementById('key-msg').textContent = '❌ 請輸入正確的 API Key（sk-ant- 開頭）';
+    document.getElementById('key-msg').style.color = '#cc5050';
+    return;
   }
-  if (!API_KEY) { alert('請先輸入 API Key！'); return; }
-  const d = localStorage.getItem('pl_v3');
-  if (!d) { 
-    alert('沒有找到存檔\n請點「開始冒險」從頭開始 🌱'); 
-    return; 
-  }
-  try { Object.assign(S, JSON.parse(d)); } catch(e) { alert('存檔讀取錯誤，請重新開始'); return; }
-  checkHunger();
-  goTo('s-home');
+  G.key = key;
+  localStorage.setItem('pl_key', key);
+  showPage('p-test');
+}
+
+function doContinue() {
+  var val = document.getElementById('api-inp').value.trim();
+  var saved = localStorage.getItem('pl_key') || '';
+  G.key = val || saved;
+  if (!G.key) { alert('請先輸入 API Key'); return; }
+  load();
+  if (!G.level) { alert('沒有存檔，請點「開始冒險」'); return; }
+  G.key = val || saved;
   refreshHome();
+  showPage('p-home');
 }
 
-function save() { localStorage.setItem('pl_v3', JSON.stringify(S)); }
-
-function checkHunger() {
-  if (!S.lastCheckin) return;
-  const diff = Math.floor((Date.now() - new Date(S.lastCheckin)) / 86400000);
-  if (diff >= 1) { S.streak = 0; }
+// ===== API =====
+function apiCall(system, messages, cb) {
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': G.key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5',
+      max_tokens: 1000,
+      system: system,
+      messages: messages
+    })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.error) { cb(null, d.error.message); return; }
+    cb(d.content[0].text, null);
+  })
+  .catch(function(e) { cb(null, e.message); });
 }
 
-// ========== TOAST ==========
-function toast(txt, color) {
-  const el = document.getElementById('toast');
-  el.textContent = txt;
-  el.style.background = color || 'var(--g1)';
-  el.style.color = color ? '#fff' : '#000';
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2200);
-}
-
-// ========== LEVEL TEST ==========
-let testHistory = [];
-let testCount = 0;
-const TEST_SYSTEM = `You are an English level assessment teacher. Your job is to evaluate a student's English level through natural conversation. Have a friendly, encouraging conversation in English. Ask 5 questions total about their daily life, work, opinions. After the 5th answer, assess their level as exactly one of: beginner, intermediate, advanced, business. 
-
-At the end of your 5th response, include this exact tag on a new line: [LEVEL:beginner] or [LEVEL:intermediate] or [LEVEL:advanced] or [LEVEL:business]
-
-Keep responses warm and short (2-3 sentences max per turn). Don't mention you're testing them.`;
-
-async function sendTestMsg() {
-  const inp = document.getElementById('test-inp');
-  const text = inp.value.trim();
+// ===== LEVEL TEST =====
+function sendTest() {
+  var inp = document.getElementById('test-inp');
+  var text = inp.value.trim();
   if (!text) return;
   inp.value = ''; inp.style.height = 'auto';
   addTestMsg('user', text);
-  testHistory.push({role:'user', content:text});
-  testCount++;
-  document.getElementById('test-prog-lbl').textContent = testCount + ' / 5';
-  document.getElementById('test-prog').style.width = (testCount*20) + '%';
-  const aiDiv = addTestMsg('ai', '<div class="dots"><span></span><span></span><span></span></div>');
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST', headers:apiHeaders(),
-      body: JSON.stringify({
-        model:'claude-sonnet-4-5', max_tokens:1000,
-        system: TEST_SYSTEM,
-        messages: testHistory
-      })
-    });
-    if (!res.ok) {
-      const errData = await res.json().catch(()=>({}));
-      throw new Error('HTTP ' + res.status + ': ' + (errData.error?.message || res.statusText));
+  G.testHistory.push({role:'user', content:text});
+  G.testCount++;
+  document.getElementById('test-prog-lbl').textContent = G.testCount + '/5';
+  document.getElementById('test-prog').style.width = (G.testCount * 20) + '%';
+  var el = addTestMsg('ai', '<div class="dots"><span></span><span></span><span></span></div>');
+  apiCall(
+    'You are an English level tester. Have a friendly 5-question conversation. After the 5th answer, add exactly: [LEVEL:beginner] or [LEVEL:intermediate] or [LEVEL:advanced] or [LEVEL:business]. Keep replies short (2-3 sentences).',
+    G.testHistory,
+    function(reply, err) {
+      if (err) { el.innerHTML = '<div class="msg-lbl">AI 老師</div>❌ ' + err; return; }
+      G.testHistory.push({role:'assistant', content:reply});
+      var clean = reply.replace(/\[LEVEL:[^\]]+\]/g,'').trim();
+      el.innerHTML = '<div class="msg-lbl">AI 老師</div>' + clean;
+      scrollChat('test-chat');
+      var m = reply.match(/\[LEVEL:(beginner|intermediate|advanced|business)\]/);
+      if (m) { G.level = m[1]; setTimeout(showResult, 1000); }
     }
-    const data = await res.json();
-    if (!data.content || !data.content[0]) throw new Error('回應格式錯誤');
-    const reply = data.content[0].text;
-    testHistory.push({role:'assistant', content:reply});
-    // Check for level tag
-    const match = reply.match(/\[LEVEL:(beginner|intermediate|advanced|business)\]/);
-    const cleanReply = reply.replace(/\[LEVEL:[^\]]+\]/g,'').trim();
-    aiDiv.querySelector('.dots') ? aiDiv.innerHTML = '<div class="msg-lbl">AI 老師</div>' + cleanReply.replace(/\n/g,'<br>') : null;
-    aiDiv.innerHTML = '<div class="msg-lbl">AI 老師</div>' + cleanReply.replace(/\n/g,'<br>');
-    scrollTestChat();
-    if (match) {
-      S.level = match[1];
-      setTimeout(showLevelResult, 1200);
-    }
-  } catch(e) {
-    console.error('API Error:', e);
-    const errMsg = !API_KEY ? '❌ 請先輸入 API Key' : '❌ 錯誤：' + e.message;
-    aiDiv.innerHTML = '<div class="msg-lbl">AI 老師</div>' + errMsg;
-  }
+  );
 }
 
 function addTestMsg(type, html) {
-  const el = document.createElement('div');
-  el.className = 'msg msg-' + (type==='ai'?'ai':'user');
-  el.innerHTML = (type==='ai' ? '<div class="msg-lbl">AI 老師</div>' : '') + html;
-  document.getElementById('test-msgs').appendChild(el);
-  scrollTestChat();
+  var el = document.createElement('div');
+  el.className = type === 'ai' ? 'msg-ai' : 'msg-user';
+  el.innerHTML = (type === 'ai' ? '<div class="msg-lbl">AI 老師</div>' : '') + html;
+  document.getElementById('test-chat').appendChild(el);
+  scrollChat('test-chat');
   return el;
 }
-function scrollTestChat() {
-  const el = document.getElementById('test-msgs');
-  el.scrollTop = el.scrollHeight;
-}
 
-function showLevelResult() {
-  const info = LEVEL_INFO[S.level];
-  const badge = document.getElementById('result-lvl-badge');
+function showResult() {
+  var info = LEVEL_INFO[G.level];
+  var badge = document.getElementById('result-badge');
   badge.textContent = info.label;
   badge.className = 'lvl ' + info.cls;
   document.getElementById('result-detail').innerHTML = info.detail.replace(/\n/g,'<br>');
-  goTo('s-levelresult');
+  showPage('p-result');
 }
 
-function finishLevelTest() {
-  S.lastCheckin = null; S.streak = 0; S.checkinDays = [];
-  S.currentPlant = 0; S.plantXP = 0; S.plantStage = 0;
-  S.completedPlants = []; S.totalLessons = 0; S.totalWords = 0;
-  S.vocabLib = []; S.lesson = null; S.lessonStep = 0;
-  S.chatHistory = []; S.chatReady = false;
-  S.weekGrowth = 0; S.weekStartDate = new Date().toISOString();
+function finishTest() {
+  G.plantIdx=0; G.plantXP=0; G.plantStage=0; G.doneP=[];
+  G.streak=0; G.lastCheckin=''; G.checkinDays=[];
+  G.lessons=0; G.vocabLib=[]; G.lesson=null; G.lessonStep=0;
+  G.chatHistory=[]; G.chatReady=false;
   save();
-  showCheckin();
+  renderCheckin();
+  showPage('p-checkin');
 }
 
-// ========== CHECK-IN ==========
-function showCheckin() {
-  const today = new Date().toDateString();
-  const alreadyDone = S.checkinDays.includes(today);
-  updateCheckinUI();
-  if (!alreadyDone) goTo('s-checkin');
-  else { goTo('s-home'); refreshHome(); }
-}
-
-function updateCheckinUI() {
-  const plant = PLANTS[S.currentPlant];
-  document.getElementById('checkin-day-badge').textContent = 'Day ' + (S.streak+1);
-  document.getElementById('checkin-title').textContent = '第 ' + (S.streak+1) + ' 天簽到！';
-  document.getElementById('checkin-plant').innerHTML = renderPlantHTML(S.currentPlant, S.plantStage);
-  document.getElementById('checkin-plant-name').textContent = plant.name;
-  document.getElementById('checkin-plant-stage').textContent = STAGES[S.plantStage].name + '階段';
-  // Calendar (last 7 days)
-  const cal = document.getElementById('checkin-cal');
+// ===== CHECKIN =====
+function renderCheckin() {
+  var p = PLANTS[G.plantIdx];
+  var em = p.e.split('')[G.plantStage];
+  document.getElementById('checkin-plant').textContent = em;
+  document.getElementById('checkin-name').textContent = p.name;
+  document.getElementById('checkin-stage').textContent = STAGE_NAMES[G.plantStage] + '階段';
+  document.getElementById('checkin-title').textContent = '第 ' + (G.streak+1) + ' 天簽到！';
+  document.getElementById('streak-lbl').textContent = '🔥 連續 ' + G.streak + ' 天';
+  // Calendar
+  var cal = document.getElementById('cal-grid');
   cal.innerHTML = '';
-  const days = ['一','二','三','四','五','六','日'];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const ds = d.toDateString();
-    const isToday = i === 0;
-    const done = S.checkinDays.includes(ds);
-    const div = document.createElement('div');
-    div.innerHTML = `<div class="cal-day ${isToday?'today':done?'done':'miss'}" style="font-size:${isToday?'10':'12'}px;">${isToday?'★':done?'✓':''}</div><div class="cal-lbl">${days[(d.getDay()+6)%7]}</div>`;
+  var days = ['一','二','三','四','五','六','日'];
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(); d.setDate(d.getDate()-i);
+    var ds = d.toDateString();
+    var isToday = i===0;
+    var done = G.checkinDays.indexOf(ds) >= 0;
+    var div = document.createElement('div');
+    div.style.cssText = 'text-align:center;';
+    div.innerHTML = '<div style="width:28px;height:28px;border-radius:4px;background:' + (isToday?'#27ae60':done?'#1e8449':'#111e11') + ';border:' + (isToday?'2px solid #7fff7f':'1px solid #1a2e1a') + ';display:flex;align-items:center;justify-content:center;font-size:11px;margin:0 auto;">' + (isToday?'★':done?'✓':'') + '</div><div style="font-family:\'Press Start 2P\',monospace;font-size:4px;color:#4a6a4a;margin-top:2px;">' + days[(d.getDay()+6)%7] + '</div>';
     cal.appendChild(div);
   }
-  document.getElementById('checkin-streak-lbl').textContent = '🔥 連續 ' + S.streak + ' 天！';
-  const msgs = ['堅持每天學習，讓植物茁壯成長！','連續學習中，你做得很棒！','每天進步一點點，積累大改變 🌿','你的植物在等你！繼續加油！'];
-  document.getElementById('checkin-streak-msg').textContent = msgs[Math.min(S.streak, msgs.length-1)];
 }
 
 function doCheckin() {
-  const today = new Date().toDateString();
-  if (S.checkinDays.includes(today)) { goTo('s-home'); refreshHome(); return; }
-  S.checkinDays.push(today);
-  const last = S.lastCheckin ? new Date(S.lastCheckin).toDateString() : null;
-  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
-  if (last === yesterday.toDateString()) S.streak++;
-  else S.streak = 1;
-  S.lastCheckin = new Date().toISOString();
-  addGrowth(5, '簽到獎勵');
+  var today = new Date().toDateString();
+  if (G.checkinDays.indexOf(today) >= 0) { refreshHome(); showPage('p-home'); return; }
+  G.checkinDays.push(today);
+  var yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  if (G.lastCheckin === yesterday.toDateString()) G.streak++;
+  else G.streak = 1;
+  G.lastCheckin = today;
+  addXP(5);
   save();
-  toast('🌿 簽到成功！+5 成長');
-  setTimeout(() => { goTo('s-home'); refreshHome(); }, 800);
+  refreshHome();
+  showPage('p-home');
 }
 
-// ========== HOME ==========
+// ===== HOME =====
 function refreshHome() {
-  const plant = PLANTS[S.currentPlant];
-  const stage = STAGES[S.plantStage];
-  // Nav badges
-  document.getElementById('home-streak').textContent = S.streak;
-  document.getElementById('home-words').textContent = S.vocabLib.length;
-  // Plant
-  document.getElementById('home-plant').innerHTML = renderPlantHTML(S.currentPlant, S.plantStage);
-  document.getElementById('home-plant-name').textContent = plant.name;
-  document.getElementById('home-stage-label').textContent = stage.name + '階段 · ' + plant.name;
+  var p = PLANTS[G.plantIdx];
+  var em = p.e.split('')[G.plantStage];
+  document.getElementById('home-plant-emoji').textContent = em;
+  document.getElementById('home-plant-name').textContent = p.name;
+  document.getElementById('home-stage').textContent = STAGE_NAMES[G.plantStage] + '階段 · ' + p.name;
+  document.getElementById('home-xp').textContent = G.plantXP + '/100';
+  document.getElementById('home-xp-bar').style.width = G.plantXP + '%';
+  document.getElementById('s-streak').textContent = G.streak;
+  document.getElementById('s-words').textContent = G.vocabLib.length;
+  document.getElementById('s-lessons').textContent = G.lessons;
+  if (G.lesson) document.getElementById('home-topic').textContent = G.lesson.topic;
+  var info = LEVEL_INFO[G.level||'intermediate'];
+  document.getElementById('home-lvl-txt').textContent = info.label.split(' ')[0] + ' · 預計 20 分鐘';
   // Stage track
-  for (let i = 0; i < 6; i++) {
-    const el = document.getElementById('sg'+i);
-    el.className = 'sg ' + (i <= S.plantStage ? 'sg-on' : 'sg-off');
+  var t = document.getElementById('stage-track');
+  t.innerHTML = '';
+  for (var i=0;i<6;i++) {
+    var d=document.createElement('div');
+    d.style.cssText='flex:1;height:3px;border-radius:1px;background:' + (i<=G.plantStage?'#27ae60':'#1a2e1a') + ';';
+    t.appendChild(d);
   }
-  const growPct = S.plantXP;
-  document.getElementById('home-growth-bar').style.width = growPct + '%';
-  document.getElementById('home-growth-lbl').textContent = growPct + '/100';
-  // Stats
-  document.getElementById('stat-streak').textContent = S.streak;
-  document.getElementById('stat-words').textContent = S.vocabLib.length;
-  document.getElementById('stat-lessons').textContent = S.totalLessons;
-  document.getElementById('stat-plants').textContent = S.completedPlants.length;
-  // Lesson
-  if (S.lesson) document.getElementById('home-lesson-topic').textContent = S.lesson.topic;
-  const info = LEVEL_INFO[S.level||'intermediate'];
-  document.getElementById('home-lvl-pill').textContent = info.label.split(' ')[0];
-  document.getElementById('home-lvl-pill').className = 'lvl ' + info.cls;
-  // Vocab report
   refreshVocab();
-  refreshEncyclopedia();
+  refreshEnc();
 }
 
-// ========== GROWTH ==========
-function addGrowth(amount, reason) {
-  const prev = S.plantStage;
-  S.plantXP = Math.min(100, S.plantXP + amount);
-  S.weekGrowth = (S.weekGrowth||0) + amount;
-  // Check stage up
-  let newStage = 0;
-  for (let i = 5; i >= 0; i--) { if (S.plantXP >= STAGES[i].xp) { newStage = i; break; } }
-  if (newStage > prev) {
-    S.plantStage = newStage;
+function addXP(n) {
+  G.plantXP = Math.min(100, G.plantXP + n);
+  var newStage = 0;
+  var thresholds = [0,15,30,50,75,100];
+  for (var i=5;i>=0;i--) { if (G.plantXP >= thresholds[i]) { newStage=i; break; } }
+  if (newStage > G.plantStage) {
+    G.plantStage = newStage;
     if (newStage === 5) {
-      // Plant completed!
-      setTimeout(() => showEvoModal(prev, newStage, true), 300);
+      setTimeout(function() {
+        alert('🌟 ' + PLANTS[G.plantIdx].name + ' 培育完成！\n\n進入圖鑑，開始培育下一棵！');
+        if (G.doneP.indexOf(G.plantIdx) < 0) G.doneP.push(G.plantIdx);
+        G.plantIdx = Math.min(G.plantIdx+1, 9);
+        G.plantXP = 0; G.plantStage = 0;
+        save(); refreshHome();
+      }, 300);
     } else {
-      setTimeout(() => showEvoModal(prev, newStage, false), 300);
+      var em = PLANTS[G.plantIdx].e.split('')[newStage];
+      setTimeout(function() { alert('✨ 植物進化了！\n' + em + ' ' + STAGE_NAMES[newStage]); }, 300);
     }
   }
   save();
 }
 
-function showEvoModal(from, to, completed) {
-  const fromStage = STAGES[from]; const toStage = STAGES[to];
-  document.getElementById('evo-from').textContent = fromStage.emoji;
-  document.getElementById('evo-from-lbl').textContent = fromStage.name;
-  document.getElementById('evo-to').textContent = completed ? PLANTS[S.currentPlant].emoji : toStage.emoji;
-  document.getElementById('evo-to-lbl').textContent = completed ? '大樹完成！' : toStage.name;
-  document.getElementById('evo-title').textContent = PLANTS[S.currentPlant].name + (completed ? ' 培育完成！' : ' 成長了！');
-  document.getElementById('evo-rewards').innerHTML = completed
-    ? '🌟 培育完成！進入植物圖鑑<br>🌱 新植物即將開始...'
-    : `🌿 進化到「${toStage.name}」<br>📈 繼續學習加速成長`;
-  document.getElementById('evo-modal').style.display = 'flex';
-}
-
-function closeEvoModal() {
-  document.getElementById('evo-modal').style.display = 'none';
-  // Check if plant completed
-  if (S.plantStage === 5 && S.plantXP >= 100) {
-    completePlant();
-  }
-  refreshHome();
-}
-
-function completePlant() {
-  if (!S.completedPlants.includes(S.currentPlant)) {
-    S.completedPlants.push(S.currentPlant);
-  }
-  // Move to next plant
-  let next = S.currentPlant + 1;
-  while (next < PLANTS.length && S.completedPlants.includes(next)) next++;
-  if (next < PLANTS.length) {
-    S.currentPlant = next; S.plantXP = 0; S.plantStage = 0;
-    toast('🌟 新植物解鎖：' + PLANTS[next].name + '！', '#7a5a1a');
-  }
-  save();
-}
-
-// ========== LESSON ==========
-function startLesson() {
-  const today = new Date().toDateString();
-  if (!S.checkinDays.includes(today)) { showCheckin(); return; }
-  goTo('s-lesson');
-  if (S.lesson && S.lessonStep > 0) restoreLesson();
-  else resetLessonUI();
-}
-
-function resetLessonUI() {
-  S.lessonStep = 0; S.lesson = null;
-  document.getElementById('lesson-gen').style.display = 'block';
-  ['vocab','article','grammar','sentence'].forEach(s => document.getElementById('step-'+s).style.display='none');
-  updateStepBar(0);
-  document.getElementById('lesson-topic-title').textContent = '今日課程';
-}
-
-function restoreLesson() {
-  document.getElementById('lesson-topic-title').textContent = S.lesson.topic;
-  document.getElementById('home-lesson-topic').textContent = S.lesson.topic;
-  document.getElementById('lesson-gen').style.display = 'none';
-  if (S.lessonStep >= 1) renderVocab(S.lesson);
-  if (S.lessonStep >= 2) renderArticle(S.lesson);
-  if (S.lessonStep >= 3) renderGrammar(S.lesson);
-  if (S.lessonStep >= 4) renderSentence(S.lesson);
-  updateStepBar(S.lessonStep);
-}
-
-const TOPICS = [
-  'a recent viral AI or robotics breakthrough',
-  'an interesting space exploration or astronomy discovery',
-  'a fascinating environmental or ocean science finding',
-  'a surprising animal behavior or wildlife discovery',
-  'a notable global food or agriculture innovation',
-  'a breakthrough in health, longevity, or medicine research',
-  'an unusual cultural trend or heartwarming human story',
-  'a recent technology that is changing daily life',
+// ===== LESSON =====
+var TOPICS = [
+  'a recent AI or robotics breakthrough',
+  'an interesting space exploration discovery',
+  'a fascinating environmental finding',
+  'a surprising animal behavior discovery',
+  'a breakthrough in health or medicine',
+  'an unusual viral cultural trend',
 ];
-const LEVEL_PROMPTS = {
-  beginner: 'simple vocabulary (A2-B1), short sentences, basic grammar structures',
-  intermediate: 'intermediate vocabulary (B1-B2), varied sentence structures, common idioms',
-  advanced: 'advanced vocabulary (C1), complex sentences, nuanced expressions',
-  business: 'professional business vocabulary, formal register, industry-relevant examples',
+var LEVEL_HINTS = {
+  beginner:'simple vocabulary A2-B1, short sentences',
+  intermediate:'intermediate vocabulary B1-B2, varied structures',
+  advanced:'advanced vocabulary C1, complex sentences',
+  business:'professional business vocabulary, formal register',
 };
 
-async function generateLesson() {
-  const btn = document.querySelector('#lesson-gen button');
-  btn.textContent = '⏳ AI 準備課程中...'; btn.disabled = true;
-  const topic = TOPICS[Math.floor(Math.random()*TOPICS.length)];
-  const lvlHint = LEVEL_PROMPTS[S.level||'intermediate'];
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST', headers:apiHeaders(),
-      body: JSON.stringify({
-        model:'claude-sonnet-4-5', max_tokens:1500,
-        system:'You are an English teacher. Return ONLY valid JSON, no markdown, no backticks, no extra text.',
-        messages:[{role:'user', content:`Create an English lesson about: "${topic}"
-Level: ${lvlHint}
-
-Return EXACTLY this JSON structure:
-{
-  "topic": "主題標題（中文，8字以內）",
-  "article": "Engaging English article 90-120 words at the specified level. Active voice, interesting facts, no specific dates.",
-  "vocab": [
-    {"word":"word1","pos":"noun","meaning":"中文意思","example":"natural example sentence"},
-    {"word":"word2","pos":"verb","meaning":"中文意思","example":"natural example sentence"},
-    {"word":"word3","pos":"adjective","meaning":"中文意思","example":"natural example sentence"},
-    {"word":"word4","pos":"noun","meaning":"中文意思","example":"natural example sentence"},
-    {"word":"word5","pos":"adverb","meaning":"中文意思","example":"natural example sentence"}
-  ],
-  "grammar": {
-    "pattern": "文法句型名稱（中文）",
-    "explanation": "用中文解釋這個文法，2-3句，清楚易懂",
-    "example": "One example sentence from the article demonstrating this grammar pattern"
-  },
-  "sentencePrompt": "用中文寫：請學習者用今天學到的單字或文法，造一個關於「${topic}」的英文句子。具體且鼓勵。"
-}`}]
-      })
-    });
-    const data = await res.json();
-    const lesson = JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
-    S.lesson = lesson; S.lessonStep = 1;
-    document.getElementById('lesson-topic-title').textContent = lesson.topic;
-    document.getElementById('home-lesson-topic').textContent = lesson.topic;
-    // Save new vocab
-    const newV = lesson.vocab.filter(v => !S.vocabLib.some(e=>e.word===v.word));
-    S.vocabLib = [...S.vocabLib, ...newV];
-    document.getElementById('lesson-gen').style.display = 'none';
-    renderVocab(lesson);
-    updateStepBar(1);
-    addGrowth(5, '開始課程');
-    save();
-    toast('🌿 課程生成！+5 成長');
-  } catch(e) {
-    btn.textContent = '✦ 生成今日課程 ✦'; btn.disabled = false;
-    const msg = !API_KEY ? '請先輸入 API Key！' : 'AI 連線錯誤：' + e.message;
-    alert(msg);
-  }
+function genLesson() {
+  var btn = document.querySelector('#lesson-gen button');
+  btn.textContent = '⏳ AI 準備中...'; btn.disabled = true;
+  var topic = TOPICS[Math.floor(Math.random()*TOPICS.length)];
+  var lvl = LEVEL_HINTS[G.level||'intermediate'];
+  apiCall(
+    'You are an English teacher. Return ONLY valid JSON, no markdown.',
+    [{role:'user', content:'Create English lesson about "'+topic+'" at level: '+lvl+'\nReturn this JSON:\n{"topic":"主題（中文8字內）","article":"90-120 word English article","vocab":[{"word":"w","pos":"noun","meaning":"中文","example":"sentence"},{"word":"w2","pos":"verb","meaning":"中文","example":"sentence"},{"word":"w3","pos":"adjective","meaning":"中文","example":"sentence"},{"word":"w4","pos":"noun","meaning":"中文","example":"sentence"},{"word":"w5","pos":"adverb","meaning":"中文","example":"sentence"}],"grammar":{"pattern":"文法名稱（中文）","explanation":"中文解釋2-3句","example":"example from article"},"sentencePrompt":"用中文告訴學習者：用今天單字造一個關於此主題的英文句子。"}'}],
+    function(reply, err) {
+      btn.textContent = '✦ 生成今日課程 ✦'; btn.disabled = false;
+      if (err) { alert('錯誤：' + err); return; }
+      try {
+        var lesson = JSON.parse(reply.replace(/```json|```/g,'').trim());
+        G.lesson = lesson; G.lessonStep = 1;
+        var newV = lesson.vocab.filter(function(v) {
+          return !G.vocabLib.some(function(e) { return e.word === v.word; });
+        });
+        G.vocabLib = G.vocabLib.concat(newV);
+        document.getElementById('lesson-title').textContent = lesson.topic;
+        document.getElementById('home-topic').textContent = lesson.topic;
+        document.getElementById('lesson-gen').style.display = 'none';
+        renderVocab(lesson);
+        updateSteps(1);
+        addXP(5); save();
+      } catch(e) { alert('解析錯誤，請再試一次'); }
+    }
+  );
 }
 
 function renderVocab(lesson) {
-  const el = document.getElementById('vocab-list');
-  el.innerHTML = lesson.vocab.map(v=>`
-    <div class="vrow" style="padding:12px 0;">
-      <div style="flex:1;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-          <div class="vword" style="font-size:16px;">${v.word}</div>
-          <button onclick="speak('${v.word.replace(/'/g,"\'")}');event.stopPropagation();" style="background:rgba(78,205,196,.15);border:1px solid rgba(78,205,196,.3);border-radius:20px;padding:3px 8px;cursor:pointer;font-size:13px;color:var(--teal);flex-shrink:0;">🔊</button>
-        </div>
-        <div style="font-size:11px;color:var(--purple);margin-bottom:3px;">${v.pos}</div>
-        <div style="font-size:15px;color:var(--text);margin-bottom:4px;">${v.meaning}</div>
-        <div style="font-size:12px;color:var(--t2);font-style:italic;line-height:1.6;">${v.example}
-          <button onclick="speak('${v.example.replace(/'/g,"\'")}');event.stopPropagation();" style="background:transparent;border:none;cursor:pointer;font-size:12px;color:var(--t2);padding:0 4px;">🔊</button>
-        </div>
-      </div>
-    </div>`).join('');
+  var html = lesson.vocab.map(function(v) {
+    return '<div class="vrow"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span class="word">'+v.word+'</span><button class="speak-btn" onclick="speak(\''+v.word.replace(/'/g,"\\'")+'\')" >🔊</button></div><div class="pos">'+v.pos+'</div><div class="zh">'+v.meaning+'</div><div class="eg">'+v.example+' <button class="speak-btn" onclick="speak(\''+v.example.replace(/'/g,"\\'")+'\')">🔊</button></div></div>';
+  }).join('');
+  document.getElementById('vocab-items').innerHTML = html;
   document.getElementById('step-vocab').style.display = 'block';
-  document.getElementById('step-vocab').scrollIntoView({behavior:'smooth'});
+  document.getElementById('step-vocab').classList.remove('hidden');
 }
 
-function renderArticle(lesson) {
-  document.getElementById('article-text').textContent = lesson.article;
-  document.getElementById('article-text').style.fontSize = '15px';
-  document.getElementById('article-text').style.lineHeight = '2';
-  document.getElementById('article-topic-lbl').innerHTML = '📌 主題：' + lesson.topic + 
-    ' <button onclick="speak(document.getElementById(\'article-text\').textContent)" style="background:rgba(78,205,196,.15);border:1px solid rgba(78,205,196,.3);border-radius:20px;padding:3px 10px;cursor:pointer;font-size:12px;color:var(--teal);margin-left:6px;">🔊 朗讀文章</button>';
-  document.getElementById('step-article').style.display = 'block';
-}
-
-function renderGrammar(lesson) {
-  document.getElementById('grammar-content').innerHTML = `
-    <div style="background:rgba(138,74,204,.08);border:1px solid rgba(138,74,204,.2);border-radius:6px;padding:14px;">
-      <div style="font-family:var(--pixel);font-size:8px;color:var(--purple);margin-bottom:10px;">${lesson.grammar.pattern}</div>
-      <div style="font-size:15px;line-height:1.8;color:var(--text);">${lesson.grammar.explanation}</div>
-      <div style="margin-top:10px;padding:10px 12px;background:var(--p3);border-radius:4px;font-size:14px;color:var(--teal);font-style:italic;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <span>"${lesson.grammar.example}"</span>
-        <button onclick="speak('${lesson.grammar.example.replace(/'/g,\"\\'\")}');" style="background:rgba(78,205,196,.15);border:1px solid rgba(78,205,196,.3);border-radius:20px;padding:3px 8px;cursor:pointer;font-size:13px;color:var(--teal);flex-shrink:0;">🔊</button>
-      </div>
-    </div>`;
-  document.getElementById('step-grammar').style.display = 'block';
-}
-
-function renderSentence(lesson) {
-  document.getElementById('sentence-prompt').textContent = lesson.sentencePrompt;
-  document.getElementById('sentence-prompt').style.fontSize = '14px';
-  document.getElementById('step-sentence').style.display = 'block';
-}
-
-function nextStep(n) {
-  S.lessonStep = n;
-  if (n===2) { renderArticle(S.lesson); addGrowth(8,'學習單字'); toast('📖 單字學完！+8 成長'); }
-  if (n===3) { renderGrammar(S.lesson); addGrowth(8,'閱讀文章'); toast('📰 文章閱讀！+8 成長'); }
-  if (n===4) { renderSentence(S.lesson); addGrowth(8,'文法學習'); toast('✏️ 文法學完！+8 成長'); }
-  if (n===5) { goToChat(); }
-  updateStepBar(n);
-  save();
-  setTimeout(() => {
-    const steps = ['step-vocab','step-article','step-grammar','step-sentence'];
-    const el = document.getElementById(steps[Math.min(n-1,3)]);
+function goStep(n) {
+  G.lessonStep = n;
+  if (n===2) {
+    document.getElementById('article-body').textContent = G.lesson.article;
+    document.getElementById('article-speak').innerHTML = '<button class="speak-btn" onclick="speak(document.getElementById(\'article-body\').textContent)" style="padding:6px 12px;font-size:13px;">🔊 朗讀文章</button>';
+    document.getElementById('step-article').style.display = 'block';
+    document.getElementById('step-article').classList.remove('hidden');
+    addXP(8); save();
+  }
+  if (n===3) {
+    var g = G.lesson.grammar;
+    document.getElementById('grammar-body').innerHTML = '<div style="background:rgba(138,74,204,.08);border:1px solid rgba(138,74,204,.2);border-radius:6px;padding:12px;"><div class="px" style="font-size:7px;color:#8a4acc;margin-bottom:8px;">'+g.pattern+'</div><div style="font-size:14px;line-height:1.8;color:#c8e8c8;">'+g.explanation+'</div><div style="margin-top:8px;padding:8px 10px;background:#111e11;border-radius:4px;font-size:13px;color:#4ecdc4;font-style:italic;">"'+g.example+'" <button class="speak-btn" onclick="speak(\''+g.example.replace(/'/g,"\\'")+'\')">🔊</button></div></div>';
+    document.getElementById('step-grammar').style.display = 'block';
+    document.getElementById('step-grammar').classList.remove('hidden');
+    addXP(8); save();
+  }
+  if (n===4) {
+    document.getElementById('sentence-prompt').textContent = G.lesson.sentencePrompt;
+    document.getElementById('step-sentence').style.display = 'block';
+    document.getElementById('step-sentence').classList.remove('hidden');
+    addXP(8); save();
+  }
+  updateSteps(n);
+  setTimeout(function() {
+    var ids = ['','step-vocab','step-article','step-grammar','step-sentence'];
+    var el = document.getElementById(ids[n]);
     if (el) el.scrollIntoView({behavior:'smooth'});
   }, 100);
 }
 
-function updateStepBar(current) {
-  for (let i=0; i<5; i++) {
-    const el = document.getElementById('ls'+i);
-    el.className = 'st ' + (i<current ? 'st-done' : i===current ? 'st-cur' : 'st-todo');
-    const lbl = document.getElementById('lslbl'+i);
-    if (lbl) lbl.style.color = i < current ? 'var(--g1)' : i===current ? 'var(--gold)' : 'var(--t2)';
+function updateSteps(cur) {
+  for (var i=0;i<5;i++) {
+    var el = document.getElementById('st'+i);
+    var lb = document.getElementById('stl'+i);
+    el.className = 'st ' + (i<cur?'done':i===cur?'cur':'');
+    lb.style.color = i<cur?'#27ae60':i===cur?'#c8a84a':'#4a6a4a';
   }
 }
 
-// ========== SENTENCE CHECK ==========
-async function checkSentence() {
-  const text = document.getElementById('sentence-inp').value.trim();
+function checkSentence() {
+  var text = document.getElementById('sentence-inp').value.trim();
   if (!text) { alert('請先輸入句子！'); return; }
-  const fb = document.getElementById('sentence-feedback');
-  fb.style.display='block'; fb.className='feedback show';
-  fb.innerHTML='<div class="dots"><span></span><span></span><span></span></div>';
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST', headers:apiHeaders(),
-      body: JSON.stringify({
-        model:'claude-sonnet-4-5', max_tokens:1000,
-        system:'You are a friendly English teacher. Give brief encouraging feedback in Traditional Chinese.',
-        messages:[{role:'user', content:`Student sentence: "${text}"
-Today's vocab: ${S.lesson.vocab.map(v=>v.word+'('+v.meaning+')').join(', ')}
-Topic: ${S.lesson.topic}
+  var fb = document.getElementById('sentence-fb');
+  fb.style.display = 'block'; fb.classList.remove('hidden');
+  fb.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+  apiCall(
+    'You are a friendly English teacher. Give brief encouraging feedback in Traditional Chinese.',
+    [{role:'user', content:'Student: "'+text+'"\nVocab: '+G.lesson.vocab.map(function(v){return v.word;}).join(', ')+'\nGive feedback (max 4 sentences): 1. Start ✅ or 🔸 2. What\'s good 3. Corrections if needed 4. Encouragement'}],
+    function(reply, err) {
+      if (err) { fb.innerHTML = '❌ ' + err; return; }
+      fb.innerHTML = reply.replace(/\n/g,'<br>');
+      if (G.lessonStep < 5) {
+        G.lessonStep = 5; G.lessons++; G.chatReady = true;
+        document.getElementById('go-chat-btn').style.display = 'block';
+        document.getElementById('go-chat-btn').classList.remove('hidden');
+        document.getElementById('chat-topic').textContent = G.lesson.topic;
+        addXP(10); save();
+      }
+    }
+  );
+}
 
-Give feedback in Traditional Chinese (max 4 sentences):
-1. Start with ✅ (correct/good) or 🔸 (needs work)
-2. Say what's good
-3. If errors: show correct version  
-4. Encouraging note`}]
-      })
-    });
-    if (!res.ok) {
-      const errData = await res.json().catch(()=>({}));
-      throw new Error('HTTP ' + res.status + ': ' + (errData.error?.message || res.statusText));
-    }
-    const data = await res.json();
-    if (!data.content || !data.content[0]) throw new Error('回應格式錯誤');
-    const reply = data.content[0].text;
-    fb.innerHTML = reply.replace(/\n/g,'<br>');
-    if (S.lessonStep < 5) {
-      S.lessonStep = 4.5;
-      addGrowth(10,'完成造句'); toast('✍️ 造句完成！+10 成長');
-      S.totalLessons++;
-      S.chatReady = true;
-      document.getElementById('chat-topic-display').textContent = S.lesson.topic;
-      document.getElementById('goto-chat-btn').style.display='block';
-      save();
-    }
-  } catch(e) {
-    fb.innerHTML = '批改中...請稍後再試 🙏';
+// ===== CHAT =====
+function startChat() {
+  document.getElementById('chat-lvl').textContent = LEVEL_INFO[G.level||'intermediate'].label.split(' ')[0];
+  showPage('p-chat');
+  if (G.chatReady && G.chatHistory.length === 0) {
+    G.chatHistory = [{role:'user',content:'[START] Topic: "'+G.lesson.topic+'". Vocab: '+G.lesson.vocab.map(function(v){return v.word+'('+v.meaning+')'}).join(', ')+'. Start conversation with one question.'}];
+    var el = addChatMsg('ai','<div class="dots"><span></span><span></span><span></span></div>');
+    callChat(el);
   }
 }
 
-// ========== CHAT ==========
-function goToChat() {
-  goTo('s-chat');
-  const info = LEVEL_INFO[S.level||'intermediate'];
-  document.getElementById('chat-lvl-badge').textContent = info.label.split(' ')[0];
-  if (S.chatReady && S.chatHistory.length === 0 && S.lesson) {
-    initChat();
-  }
-}
-
-function initChat() {
-  if (!S.lesson) return;
-  document.getElementById('chat-topic-display').textContent = S.lesson.topic;
-  S.chatHistory = [{
-    role:'user',
-    content:`[SYSTEM] We just studied: "${S.lesson.topic}". Vocab: ${S.lesson.vocab.map(v=>v.word+'('+v.meaning+')').join(', ')}. Start a natural conversation in English. First message: ask me one interesting question about this topic. Keep it short.`
-  }];
-  const el = addChatMsg('ai','<div class="dots"><span></span><span></span><span></span></div>');
-  callChatAPI(el);
-}
-
-async function sendChat() {
-  const inp = document.getElementById('chat-inp');
-  const text = inp.value.trim();
+function sendChat() {
+  var inp = document.getElementById('chat-inp');
+  var text = inp.value.trim();
   if (!text) return;
-  if (!S.lesson) { toast('請先完成今日學習！', '#cc5050'); return; }
+  if (!G.lesson) { alert('請先完成今日學習！'); return; }
   inp.value = ''; inp.style.height = 'auto';
   addChatMsg('user', text);
-  if (S.chatHistory.length === 0) { S.chatHistory = []; initChat(); S.chatHistory.push({role:'user',content:text}); return; }
-  S.chatHistory.push({role:'user', content:text});
-  const el = addChatMsg('ai','<div class="dots"><span></span><span></span><span></span></div>');
-  callChatAPI(el);
+  G.chatHistory.push({role:'user',content:text});
+  var el = addChatMsg('ai','<div class="dots"><span></span><span></span><span></span></div>');
+  callChat(el);
 }
 
-async function callChatAPI(el) {
-  try {
-    const msgs = S.chatHistory.filter(m=>!(m.role==='user'&&m.content.startsWith('[SYSTEM]'))).slice(-12);
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST', headers:apiHeaders(),
-      body: JSON.stringify({
-        model:'claude-sonnet-4-5', max_tokens:1000,
-        system:`You are a warm English conversation teacher. Topic: "${S.lesson?S.lesson.topic:'English'}". Level: ${S.level||'intermediate'}. Keep replies SHORT (2-3 sentences max). If student makes grammar mistakes, gently add 【小提醒：...】in Traditional Chinese at end. Ask follow-up questions to keep conversation going.`,
-        messages: msgs.length>0?msgs:[{role:'user',content:'Greet the student and ask about '+( S.lesson?S.lesson.topic:'their day')}]
-      })
-    });
-    if (!res.ok) {
-      const errData = await res.json().catch(()=>({}));
-      throw new Error('HTTP ' + res.status + ': ' + (errData.error?.message || res.statusText));
+function callChat(el) {
+  var msgs = G.chatHistory.filter(function(m){ return !(m.role==='user'&&m.content.startsWith('[START]')); }).slice(-12);
+  if (msgs.length === 0) msgs = [{role:'user',content:'Hi, let\'s talk about '+G.lesson.topic}];
+  apiCall(
+    'Warm English conversation teacher. Topic: "'+G.lesson.topic+'". Level: '+G.level+'. Keep replies SHORT (2-3 sentences). If grammar errors, add 【小提醒：...】in Chinese at end. Ask follow-up questions.',
+    msgs,
+    function(reply, err) {
+      if (err) { el.innerHTML = '<div class="msg-lbl">AI 老師</div>❌ ' + err; return; }
+      G.chatHistory.push({role:'assistant',content:reply});
+      el.innerHTML = '<div class="msg-lbl">AI 老師</div>' + reply.replace(/\n/g,'<br>');
+      scrollChat('chat-msgs');
+      if (Math.random() > .6) { addXP(3); save(); }
     }
-    const data = await res.json();
-    if (!data.content || !data.content[0]) throw new Error('回應格式錯誤');
-    const reply = data.content[0].text;
-    S.chatHistory.push({role:'assistant',content:reply});
-    el.innerHTML = '<div class="msg-lbl">AI 老師</div>' + reply.replace(/\n/g,'<br>');
-    scrollChat();
-    if (Math.random() > .65) { addGrowth(3,'對話練習'); toast('💬 對話練習！+3 成長'); }
-    save();
-  } catch(e) {
-    el.innerHTML = '<div class="msg-lbl">AI 老師</div>Connection error 🙏';
-  }
+  );
 }
 
 function addChatMsg(type, html) {
-  const el = document.createElement('div');
-  el.className = 'msg msg-' + (type==='ai'?'ai':'user');
+  var el = document.createElement('div');
+  el.className = type==='ai' ? 'msg-ai' : 'msg-user';
   el.innerHTML = (type==='ai'?'<div class="msg-lbl">AI 老師</div>':'')+html;
   document.getElementById('chat-msgs').appendChild(el);
-  scrollChat();
+  scrollChat('chat-msgs');
   return el;
 }
-function scrollChat() {
-  const el = document.getElementById('chat-msgs');
-  el.scrollTop = el.scrollHeight;
+
+function scrollChat(id) {
+  var el = document.getElementById(id);
+  if (el) el.scrollTop = el.scrollHeight;
 }
 
-// ========== VOCAB ==========
-let vocabFilter = 'all';
-function filterVocab(f) {
-  vocabFilter = f;
-  ['all','noun','verb','adj'].forEach(id => {
-    const el = document.getElementById('filter-'+id);
-    const on = id===f;
-    el.style.background = on ? 'rgba(46,204,113,.15)' : 'transparent';
-    el.style.borderColor = on ? 'rgba(46,204,113,.3)' : 'var(--bd)';
-    el.style.color = on ? 'var(--bright)' : 'var(--t2)';
-  });
-  refreshVocab();
-}
-
+// ===== VOCAB =====
 function refreshVocab() {
-  const el = document.getElementById('vocab-library-list');
-  document.getElementById('vocab-count').textContent = S.vocabLib.length;
-  const posMap = {noun:'noun',verb:'verb',adj:'adjective',adverb:'adverb',adjective:'adjective'};
-  const filtered = vocabFilter==='all' ? S.vocabLib : S.vocabLib.filter(v=>{
-    const p = (v.pos||'').toLowerCase();
-    if (vocabFilter==='noun') return p.includes('noun');
-    if (vocabFilter==='verb') return p.includes('verb');
-    if (vocabFilter==='adj') return p.includes('adj');
-    return true;
-  });
-  if (!filtered.length) { el.innerHTML='<div style="font-size:12px;color:var(--t2);text-align:center;padding:24px 0;">完成第一堂課後，單字會自動收錄 📖</div>'; return; }
-  el.innerHTML = filtered.map(v=>`
-    <div class="vrow" style="padding:12px 0;">
-      <div style="flex:1;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-          <div class="vword" style="font-size:15px;">${v.word}</div>
-          <button onclick="speak('${(v.word||'').replace(/'/g,"\'")}');event.stopPropagation();" style="background:rgba(78,205,196,.15);border:1px solid rgba(78,205,196,.3);border-radius:20px;padding:3px 8px;cursor:pointer;font-size:12px;color:var(--teal);flex-shrink:0;">🔊</button>
-        </div>
-        <div style="font-size:11px;color:var(--purple);margin-bottom:2px;">${v.pos||''}</div>
-        <div style="font-size:14px;color:var(--text);margin-bottom:3px;">${v.meaning}</div>
-        <div style="font-size:12px;color:var(--t2);font-style:italic;">${v.example||''}</div>
-      </div>
-    </div>`).join('');
-  // Report
-  document.getElementById('report-days').textContent = S.checkinDays.length;
-  document.getElementById('report-words').textContent = S.vocabLib.length;
-  document.getElementById('report-lessons').textContent = S.totalLessons;
-  const wg = Math.min(S.weekGrowth||0, 100);
-  document.getElementById('report-growth').textContent = '+' + (S.weekGrowth||0);
-  document.getElementById('report-growth-bar').style.width = wg + '%';
-}
-
-// ========== ENCYCLOPEDIA ==========
-function refreshEncyclopedia() {
-  const plant = PLANTS[S.currentPlant];
-  const stage = STAGES[S.plantStage];
-  document.getElementById('enc-count').textContent = S.completedPlants.length;
-  document.getElementById('enc-current-plant').innerHTML = renderPlantHTML(S.currentPlant, S.plantStage, 7);
-  document.getElementById('enc-plant-name').textContent = plant.name;
-  document.getElementById('enc-plant-stage').textContent = stage.name + '階段';
-  document.getElementById('enc-growth-lbl').textContent = S.plantXP + '/100';
-  document.getElementById('enc-growth-bar').style.width = S.plantXP + '%';
-  // Grid
-  const grid = document.getElementById('enc-grid');
-  grid.innerHTML = PLANTS.map((p, i) => {
-    const done = S.completedPlants.includes(i);
-    const current = i === S.currentPlant;
-    const locked = !done && !current && S.totalLessons < p.unlock;
-    return `<div class="enc-card ${done?'':''}${current?' active':''}${locked?' locked':''}" onclick="${!locked?`showPlantDetail(${i})`:''}" >
-      <span class="enc-emoji" style="${locked?'filter:grayscale(1) brightness(.25);':''}">${p.emoji}</span>
-      <div class="enc-name" style="${locked?'color:var(--t2);':''}">${locked?'???':p.name}</div>
-      <div class="enc-status">${done?'<span style="color:var(--g1);">⭐ 完成</span>':current?'<span style="color:var(--gold);">▶ 培育</span>':'<span style="color:var(--t2);font-size:9px;">'+p.unlock+'課解鎖</span>'}</div>
-    </div>`;
+  document.getElementById('r-days').textContent = G.checkinDays.length;
+  document.getElementById('r-words').textContent = G.vocabLib.length;
+  document.getElementById('r-lessons').textContent = G.lessons;
+  var el = document.getElementById('vocab-lib');
+  if (!G.vocabLib.length) { el.innerHTML = '<div style="font-size:13px;color:#4a6a4a;text-align:center;padding:20px;">完成第一堂課後自動收錄 📖</div>'; return; }
+  el.innerHTML = G.vocabLib.map(function(v) {
+    return '<div class="vrow"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span class="word">'+v.word+'</span><button class="speak-btn" onclick="speak(\''+v.word.replace(/'/g,"\\'")+'\')">🔊</button></div><div class="pos">'+(v.pos||'')+'</div><div class="zh">'+v.meaning+'</div><div class="eg">'+(v.example||'')+'</div></div>';
   }).join('');
 }
 
-function showPlantDetail(idx) {
-  const p = PLANTS[idx];
-  const done = S.completedPlants.includes(idx);
-  const current = idx === S.currentPlant;
-  const stage = current ? S.plantStage : (done ? 5 : 0);
-  alert(`${p.emoji} ${p.name}\n\n${p.desc}\n\n${done?'✅ 培育完成！':current?'🌱 培育中 ('+STAGES[stage].name+'階段)':''}`);
+// ===== ENCYCLOPEDIA =====
+function refreshEnc() {
+  var p = PLANTS[G.plantIdx];
+  var em = p.e.split('')[G.plantStage];
+  document.getElementById('enc-emoji').textContent = em;
+  document.getElementById('enc-name').textContent = p.name;
+  document.getElementById('enc-stage').textContent = STAGE_NAMES[G.plantStage]+'階段';
+  document.getElementById('enc-xp').textContent = G.plantXP+'/100';
+  document.getElementById('enc-bar').style.width = G.plantXP+'%';
+  var grid = document.getElementById('enc-grid');
+  grid.innerHTML = PLANTS.map(function(pl, i) {
+    var done = G.doneP.indexOf(i) >= 0;
+    var cur = i === G.plantIdx;
+    var locked = !done && !cur && G.lessons < pl.unlock;
+    var bigEmoji = pl.e.split('')[5];
+    return '<div class="enc-card'+(done?' done':cur?' active':'')+(locked?' '+'' :'')+'" style="'+(locked?'opacity:.35;':'')+'" onclick="'+(locked?'':('alert(\''+pl.name+'\\n'+(done?'✅ 培育完成':cur?'🌱 培育中':'')+'\')'))+'">'
+      +'<div style="font-size:24px;'+(locked?'filter:grayscale(1) brightness(.3);':'')+'">'+(locked?pl.e.split('')[0]:bigEmoji)+'</div>'
+      +'<div class="px" style="font-size:4px;color:'+(locked?'#3a5a3a':'#c8e8c8')+';margin-top:4px;">'+(locked?'???':pl.name)+'</div>'
+      +'<div style="font-size:7px;margin-top:2px;">'+(done?'<span style="color:#27ae60;">⭐完成</span>':cur?'<span style="color:#c8a84a;">▶培育</span>':'<span style="color:#3a5a3a;">'+pl.unlock+'課</span>')+'</div>'
+      +'</div>';
+  }).join('');
 }
 
-// ========== SPEECH ==========
+// ===== SPEECH =====
 function speak(text) {
-  if (!window.speechSynthesis) { alert('你的瀏覽器不支援語音功能'); return; }
+  if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
-  u.rate = 0.85;
-  u.pitch = 1;
-  // Try to use a natural English voice
-  const voices = window.speechSynthesis.getVoices();
-  const engVoice = voices.find(v => v.lang.startsWith('en') && v.localService);
-  if (engVoice) u.voice = engVoice;
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.85;
   window.speechSynthesis.speak(u);
 }
 
-// ========== API KEY ==========
-let API_KEY = '';
-
-function checkApiKey() {
-  const val = document.getElementById('api-key-input').value.trim();
-  const status = document.getElementById('api-key-status');
-  if (!status) return;
-  if (val.startsWith('sk-ant-') && val.length > 20) {
-    API_KEY = val;
-    localStorage.setItem('pl_apikey', val);
-    status.textContent = '✅ Key 格式正確';
-    status.style.color = 'var(--g1)';
-  } else if (val.length > 5) {
-    status.textContent = '🔸 格式不符，應以 sk-ant- 開頭';
-    status.style.color = 'var(--gold)';
-  } else {
-    status.textContent = '';
-  }
-}
-
-function beginAdventure() {
-  const val = (document.getElementById('api-key-input').value || '').trim();
-  const saved = localStorage.getItem('pl_apikey') || '';
-  const key = val || saved;
-  if (!key || !key.startsWith('sk-ant-')) {
-    alert('請先輸入正確的 API Key（以 sk-ant- 開頭）');
-    return;
-  }
-  API_KEY = key;
-  localStorage.setItem('pl_apikey', key);
-  console.log('beginAdventure: going to s-leveltest');
-  goTo('s-leveltest');
-}
-
-function apiHeaders() {
-  return {
-    'Content-Type': 'application/json',
-    'x-api-key': API_KEY,
-    'anthropic-version': '2023-06-01',
-    'anthropic-dangerous-direct-browser-access': 'true'
-  };
-}
-
-// ========== INIT ==========
-window.onload = () => {
-  // Restore API key if saved
-  const savedKey = localStorage.getItem('pl_apikey');
+// ===== INIT =====
+window.onload = function() {
+  load();
+  var savedKey = localStorage.getItem('pl_key');
   if (savedKey) {
-    API_KEY = savedKey;
-    const inp = document.getElementById('api-key-input');
-    if (inp) { inp.value = savedKey; }
-    // Enable start button directly
-    const btn = document.getElementById('start-btn');
-    if (btn) { btn.style.opacity='1'; btn.style.pointerEvents='auto'; }
-    const status = document.getElementById('api-key-status');
-    if (status) { status.textContent='✅ Key 已載入'; status.style.color='var(--g1)'; }
+    G.key = savedKey;
+    document.getElementById('api-inp').value = savedKey;
+    document.getElementById('key-msg').textContent = '✅ Key 已載入';
+    document.getElementById('key-msg').style.color = '#27ae60';
   }
-  // Check if returning user
-  const saved = localStorage.getItem('pl_v3');
-  if (saved) {
-    try {
-      Object.assign(S, JSON.parse(saved));
-      checkHunger();
-      const today = new Date().toDateString();
-      if (!S.checkinDays.includes(today)) {
-        showCheckin();
-      } else {
-        goTo('s-home');
-        refreshHome();
-      }
-    } catch(e) { /* first time */ }
-  }
+  // All pages hidden, show welcome
+  showPage('p-welcome');
 };
 </script>
 </body>
