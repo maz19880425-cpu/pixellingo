@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>My Little Planet</title>
+<meta name="claude:search" content="A tiny 3D low-poly planet you can spin with your finger, with oceans, trees, little houses and two cartoon villagers walking around. Tap a villager and they greet you in casual spoken English with a Chinese translation and voice. A cozy god-game style prototype for an English learning app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cozy, playful, a toy world in your hand
+   IDEA: a snow-globe planet you hold and spin
+   PICTURE: the planet itself fills the screen
+   COLOUR and TYPE: deep night sky, bright candy planet; Baloo 2
+   LAYOUT: full-screen canvas, tiny title top, hint bottom, speech bubble over villager */
+:root{color-scheme:dark;--ink:#fff8ec;--sky1:#1b2a5e;--sky2:#0a1030;--accent:#ffcf4a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,var(--sky1),var(--sky2));color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.top{position:fixed;top:0;left:0;right:0;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-size:14px}
+.hint{position:fixed;bottom:22px;left:0;right:0;text-align:center;font-size:14px;opacity:.75;pointer-events:none}
+.tag{position:fixed;bottom:4px;left:0;right:0;text-align:center;font-size:11px;opacity:.4;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;opacity:.8}
+.bub{position:fixed;left:0;top:0;transform:translate(-50%,calc(-100% - 14px));background:#fff;color:#2a2340;border-radius:18px;padding:10px 14px 12px;max-width:min(78vw,280px);box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .2s}
+.bub.on{opacity:1}
+.bub::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub b{display:block;font-size:13px;color:#8a7fb0;font-weight:700}
+.bub .en{font-size:17px;font-weight:700;line-height:1.25}
+.bub .zh{font-size:14px;color:#6b6385;margin-top:2px}
+</style>
+<canvas id="c"></canvas>
+<div class="top"><h1>My Little Planet</h1><span class="chip">Day 1 ☀</span></div>
+<div id="load">星球誕生中…</div>
+<div class="bub" id="bub"><b id="bn"></b><div class="en" id="ben"></div><div class="zh" id="bzh"></div></div>
+<div class="hint" id="hint">拖曳轉動星球・點村民打招呼</div>
+<div class="tag">樣品 v0.1</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const R = 5;
+const cv = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = false;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.1, 200);
+const fitCam = () => { cam.position.setLength(innerWidth < innerHeight ? 21 : 16); };
+cam.position.set(0, 4, 20); fitCam();
+
+const ctl = new OrbitControls(cam, cv);
+ctl.enablePan = false; ctl.enableDamping = true; ctl.dampingFactor = 0.08;
+ctl.rotateSpeed = 0.6; ctl.minDistance = 10; ctl.maxDistance = 26;
+ctl.autoRotate = true; ctl.autoRotateSpeed = 0.6;
+let idle = 0;
+ctl.addEventListener('start', () => { ctl.autoRotate = false; idle = 0; });
+
+// lights
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x3a4a8a, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(8, 10, 12); scene.add(sun);
+
+// noise
+const hash = (x,y,z) => { const s = Math.sin(x*127.1 + y*311.7 + z*74.7) * 43758.5453; return s - Math.floor(s); };
+const sm = t => t*t*(3-2*t);
+function vnoise(x,y,z){
+  const xi=Math.floor(x), yi=Math.floor(y), zi=Math.floor(z), xf=sm(x-xi), yf=sm(y-yi), zf=sm(z-zi);
+  const L=(a,b,t)=>a+(b-a)*t; const h=(i,j,k)=>hash(xi+i,yi+j,zi+k);
+  return L(L(L(h(0,0,0),h(1,0,0),xf),L(h(0,1,0),h(1,1,0),xf),yf),L(L(h(0,0,1),h(1,0,1),xf),L(h(0,1,1),h(1,1,1),xf),yf),zf);
+}
+const fbm = v => { let a=0, f=1.3, w=0.55; for(let i=0;i<3;i++){ a+=w*vnoise(v.x*f+7,v.y*f+3,v.z*f+11); f*=2.1; w*=0.5; } return a; };
+const SEA = 0.5;
+const heightAt = d => { const n = fbm(d); return n > SEA ? R + 0.12 + (n-SEA)*1.6 : R - 0.25; };
+
+// ocean
+const ocean = new THREE.Mesh(new THREE.IcosahedronGeometry(R, 4),
+  new THREE.MeshStandardMaterial({color:0x3fb6e8, flatShading:true, roughness:.35, metalness:0}));
+scene.add(ocean);
+const planet = new THREE.Group(); scene.add(planet); planet.add(ocean);
+
+// land
+const g = new THREE.IcosahedronGeometry(R, 5).toNonIndexed();
+const pos = g.attributes.position, cols = [], v = new THREE.Vector3(), c = new THREE.Color();
+for(let i=0;i<pos.count;i++){ v.fromBufferAttribute(pos,i).normalize(); v.multiplyScalar(heightAt(v)); pos.setXYZ(i,v.x,v.y,v.z); }
+for(let i=0;i<pos.count;i+=3){
+  let hs=0, lat=0;
+  for(let k=0;k<3;k++){ v.fromBufferAttribute(pos,i+k); hs+=v.length(); lat+=Math.abs(v.y)/v.length(); }
+  hs/=3; lat/=3; const h = hs - R;
+  if(lat > .86) c.set(0xf4f8ff);
+  else if(h < 0) c.set(0x2a8fc4);
+  else if(h < .22) c.set(0xf3d79a);
+  else if(h < .42) c.set(0x7fcf5a);
+  else if(h < .58) c.set(0x4fae4a);
+  else c.set(0x9a8f86);
+  for(let k=0;k<3;k++) cols.push(c.r,c.g,c.b);
+}
+g.setAttribute('color', new THREE.Float32BufferAttribute(cols,3)); g.computeVertexNormals();
+const land = new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors:true, flatShading:true, roughness:.9}));
+planet.add(land);
+
+// helpers to place things on surface
+const UP = new THREE.Vector3(0,1,0);
+const randDir = () => new THREE.Vector3(Math.random()*2-1, Math.random()*2-1, Math.random()*2-1).normalize();
+function placeOn(obj, d, sink=0.06){ obj.position.copy(d).multiplyScalar(heightAt(d) - sink); obj.quaternion.setFromUnitVectors(UP, d); planet.add(obj); }
+const isLand = d => { const n=fbm(d); return n > SEA + 0.03 && Math.abs(d.y) < .84; };
+const mat = hex => new THREE.MeshStandardMaterial({color:hex, flatShading:true, roughness:.8});
+
+// trees
+const trunkG = new THREE.CylinderGeometry(.04,.06,.25,5).translate(0,.12,0);
+const coneG = new THREE.ConeGeometry(.22,.5,6).translate(0,.45,0);
+const ballG = new THREE.IcosahedronGeometry(.22,0).translate(0,.4,0);
+const greens = [0x3f9e4d,0x5cbf55,0x2f8a5a,0x7ccf4f];
+for(let i=0,n=0;i<600 && n<90;i++){
+  const d = randDir(); if(!isLand(d)) continue; n++;
+  const t = new THREE.Group();
+  t.add(new THREE.Mesh(trunkG, mat(0x8a5a3b)));
+  t.add(new THREE.Mesh(Math.random()<.5?coneG:ballG, mat(greens[n%4])));
+  t.scale.setScalar(.7 + Math.random()*.6); placeOn(t, d);
+}
+// houses
+const boxG = new THREE.BoxGeometry(.36,.3,.36).translate(0,.15,0);
+const roofG = new THREE.ConeGeometry(.33,.26,4).rotateY(Math.PI/4).translate(0,.43,0);
+const walls = [0xfff2dc,0xffe0e6,0xe6f0ff], roofs = [0xe8574a,0x4a7de8,0xf2a33a];
+const homes = [];
+for(let i=0,n=0;i<400 && n<6;i++){
+  const d = randDir(); if(!isLand(d) || fbm(d) > SEA+.25) continue;
+  if(homes.some(h => h.angleTo(d) < .35)) continue; homes.push(d); n++;
+  const h = new THREE.Group();
+  h.add(new THREE.Mesh(boxG, mat(walls[n%3]))); h.add(new THREE.Mesh(roofG, mat(roofs[n%3])));
+  h.rotateY(Math.random()*3); placeOn(h, d);
+}
+
+// clouds
+const clouds = new THREE.Group(); scene.add(clouds);
+const puffM = new THREE.MeshStandardMaterial({color:0xffffff, flatShading:true, roughness:1});
+for(let i=0;i<7;i++){
+  const cl = new THREE.Group();
+  for(let k=0;k<3;k++){ const p = new THREE.Mesh(new THREE.IcosahedronGeometry(.35 + Math.random()*.2,0), puffM); p.position.set((k-1)*.42, Math.random()*.12, Math.random()*.1); cl.add(p); }
+  const d = randDir(); cl.position.copy(d).multiplyScalar(R + 1.6); cl.quaternion.setFromUnitVectors(UP, d); clouds.add(cl);
+}
+// stars
+const sg = new THREE.BufferGeometry(), sp = [];
+for(let i=0;i<500;i++){ const d = randDir().multiplyScalar(60 + Math.random()*30); sp.push(d.x,d.y,d.z); }
+sg.setAttribute('position', new THREE.Float32BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg, new THREE.PointsMaterial({color:0xffffff, size:.35, transparent:true, opacity:.8})));
+
+// villagers
+const VILLAGERS = [
+  {name:'Olive · 倫敦咖啡師', body:0x2f8a5a, hat:0x5a3a2a, voice:'en-GB', lines:[
+    ["Alright, love? Fancy a cuppa?","嗨親愛的，要來杯茶嗎？"],
+    ["Blimey, it's chilly today, innit?","天啊，今天好冷喔，對吧？"],
+    ["Honestly, the queue was mental this morning.","說真的，今天早上排隊排到瘋掉。"]]},
+  {name:'Rico · 紐約計程車司機', body:0xf2c12e, hat:0x222222, voice:'en-US', lines:[
+    ["Yo! Where ya headed? Hop in!","嘿！要去哪？上車吧！"],
+    ["Traffic's crazy, but I got you.","塞爆了，但交給我啦。"],
+    ["No way! You've never had a bagel?","不會吧！你沒吃過貝果？"]]}
+];
+const skin = 0xf5c9a4, hitList = [], folks = [];
+const eyeG = new THREE.SphereGeometry(.035,6,6), eyeM = new THREE.MeshBasicMaterial({color:0x1c1830});
+VILLAGERS.forEach((info,i) => {
+  const vg = new THREE.Group(), inner = new THREE.Group(); vg.add(inner);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.14,.18,4,8).translate(0,.24,0), mat(info.body));
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(.17,1).translate(0,.56,0), mat(skin));
+  const hat = new THREE.Mesh(i ? new THREE.CylinderGeometry(.13,.15,.1,8).translate(0,.71,0) : new THREE.SphereGeometry(.18,8,6,0,Math.PI*2,0,Math.PI/2).translate(0,.6,0), mat(info.hat));
+  const e1 = new THREE.Mesh(eyeG,eyeM), e2 = new THREE.Mesh(eyeG,eyeM);
+  e1.position.set(-.06,.58,.15); e2.position.set(.06,.58,.15);
+  inner.add(body, head, hat, e1, e2);
+  vg.scale.setScalar(1.15);
+  [body,head,hat].forEach(m => { m.userData.folk = i; hitList.push(m); });
+  let d; do { d = randDir(); } while(!isLand(d));
+  const f = {info, vg, inner, dir:d, head:new THREE.Vector3().crossVectors(d, randDir()).normalize(), line:0, pause:0};
+  folks.push(f); planet.add(vg);
+});
+function stepFolk(f, dt){
+  if(f.pause > 0){ f.pause -= dt; }
+  else {
+    const axis = new THREE.Vector3().crossVectors(f.dir, f.head).normalize();
+    const nd = f.dir.clone().applyAxisAngle(axis, dt*.12);
+    if(isLand(nd)){ f.head.applyAxisAngle(axis, dt*.12); f.dir.copy(nd); }
+    else { f.head.applyAxisAngle(f.dir, 1.5 + Math.random()); }
+    if(Math.random() < dt*.15) f.head.applyAxisAngle(f.dir, (Math.random()-.5)*1.2);
+  }
+  f.head.sub(f.dir.clone().multiplyScalar(f.head.dot(f.dir))).normalize();
+  f.vg.position.copy(f.dir).multiplyScalar(heightAt(f.dir) - .04);
+  const m = new THREE.Matrix4().lookAt(new THREE.Vector3(), f.head.clone().negate(), f.dir);
+  f.vg.quaternion.setFromRotationMatrix(m);
+  f.inner.position.y = f.pause > 0 ? 0 : Math.abs(Math.sin(performance.now()*.012)) * .05;
+}
+
+// tap villager
+const bub = document.getElementById('bub'), ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let talking = null, talkT = 0, downAt = null;
+cv.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+cv.addEventListener('pointerup', e => {
+  if(!downAt || Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1]) > 8) return;
+  ptr.set(e.clientX/innerWidth*2-1, -e.clientY/innerHeight*2+1); ray.setFromCamera(ptr, cam);
+  const hit = ray.intersectObjects(hitList, false)[0]; if(!hit) return;
+  const f = folks[hit.object.userData.folk], [en, zh] = f.info.lines[f.line++ % f.info.lines.length];
+  document.getElementById('bn').textContent = f.info.name;
+  document.getElementById('ben').textContent = en;
+  document.getElementById('bzh').textContent = zh;
+  talking = f; talkT = 5; f.pause = 5; bub.classList.add('on');
+  document.getElementById('hint').style.opacity = 0;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(en); u.lang = f.info.voice; u.rate = .95; speechSynthesis.speak(u); } catch(_) {}
+});
+
+// loop
+const clock = new THREE.Clock(), tmp = new THREE.Vector3();
+function frame(){
+  const dt = Math.min(clock.getDelta(), .05);
+  idle += dt; if(idle > 6) ctl.autoRotate = true;
+  clouds.rotation.y += dt*.04; clouds.rotation.x += dt*.01;
+  folks.forEach(f => stepFolk(f, dt));
+  if(talking){
+    talkT -= dt;
+    talking.vg.getWorldPosition(tmp); tmp.add(talking.dir.clone().multiplyScalar(.9)).project(cam);
+    bub.style.left = ((tmp.x+1)/2*innerWidth) + 'px'; bub.style.top = ((1-tmp.y)/2*innerHeight) + 'px';
+    if(talkT <= 0 || tmp.z > 1){ bub.classList.remove('on'); talking = null; }
+  }
+  ctl.update(); renderer.render(scene, cam); requestAnimationFrame(frame);
+}
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); fitCam(); });
+document.getElementById('load').remove();
+frame();
+}
+</script>
+</body>
+</html>
