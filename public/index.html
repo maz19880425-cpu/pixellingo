@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>My Little Planet</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A tiny 3D low-poly planet you can spin with your finger, with oceans, trees, little houses and two cartoon villagers walking around. Tap a villager and they greet you in casual spoken English with a Chinese translation and voice. A cozy god-game style prototype for an English learning app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
@@ -27,20 +28,79 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 9
 .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-size:14px}
 .hint{position:fixed;bottom:22px;left:0;right:0;text-align:center;font-size:14px;opacity:.75;pointer-events:none}
 .tag{position:fixed;bottom:4px;left:0;right:0;text-align:center;font-size:11px;opacity:.4;pointer-events:none}
-#load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;opacity:.8}
+#load{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;font-size:18px;opacity:.8}
 .bub{position:fixed;left:0;top:0;transform:translate(-50%,calc(-100% - 14px));background:#fff;color:#2a2340;border-radius:18px;padding:10px 14px 12px;max-width:min(78vw,280px);box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .2s}
 .bub.on{opacity:1}
 .bub::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:9px solid transparent;border-top-color:#fff;border-bottom:0}
 .bub b{display:block;font-size:13px;color:#8a7fb0;font-weight:700}
 .bub .en{font-size:17px;font-weight:700;line-height:1.25}
 .bub .zh{font-size:14px;color:#6b6385;margin-top:2px}
+.top button{pointer-events:auto}
+.chip{cursor:pointer;font:inherit;color:inherit}
+.tools{position:fixed;top:56px;right:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.tools a,.tools button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font:14px "Baloo 2",system-ui;color:var(--ink);text-decoration:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:78vh;height:78vh;background:#fffaf2;color:#2a2340;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s;z-index:5;-webkit-user-select:text;user-select:text}
+.sheet.on{transform:none}
+.sh-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #eee3d3}
+.sh-head b{flex:1;font-size:17px}
+.sh-head button,.row button{border:0;border-radius:12px;font:inherit;cursor:pointer}
+.x{background:#eee3d3;padding:4px 12px}
+.list{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
+.m{max-width:85%;padding:8px 12px;border-radius:16px;line-height:1.35}
+.m.v{align-self:flex-start;background:#fff;border:1px solid #eee3d3}
+.m.u{align-self:flex-end;background:#ffcf4a}
+.m .zh{font-size:13px;color:#6b6385;margin-top:2px}
+.m .say{background:none;border:0;font-size:14px;padding:0 0 0 4px;cursor:pointer}
+.fb{align-self:flex-end;max-width:85%;font-size:13px;border-radius:12px;padding:6px 10px;margin-top:-6px}
+.fb.perfect{background:#e3f6dc;color:#2f6a22}
+.fb.ok_but{background:#fff1cf;color:#7a5600}
+.fb.mistake{background:#ffe0dc;color:#8a2a1c}
+.fb .better{font-weight:700;color:#2a2340}
+.row{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #eee3d3}
+.row input{flex:1;font:16px system-ui;padding:10px 12px;border:1px solid #ddd0bd;border-radius:12px;background:#fff;color:#2a2340}
+.row .mic{background:#eee3d3;padding:0 12px;font-size:18px}
+.row .mic.rec{background:#e8574a;color:#fff}
+.row .send{background:#2f8a5a;color:#fff;padding:0 14px}
+.typing{align-self:flex-start;color:#8a7fb0;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(5,8,25,.75);display:grid;place-items:center;z-index:9;padding:20px}
+.modal.hide{display:none}
+.card{touch-action:pan-y;background:#fffaf2;color:#2a2340;border-radius:20px;padding:20px;width:min(92vw,360px);max-height:80vh;overflow-y:auto;-webkit-user-select:text;user-select:text}
+.card h2{margin:0 0 8px;font-size:20px}
+.card input{width:100%;font:16px system-ui;padding:10px 12px;border:1px solid #ddd0bd;border-radius:12px;margin:8px 0}
+.card button{border:0;border-radius:12px;background:#2f8a5a;color:#fff;font:inherit;padding:8px 16px;cursor:pointer}
+.card .err{color:#c0392b;font-size:14px;min-height:20px}
+.card ul{padding-left:18px;margin:6px 0}
+.card li{margin-bottom:6px;font-size:14px}
+.sync{position:fixed;top:48px;left:18px;font-size:12px;opacity:.55;pointer-events:none}
 </style>
 <canvas id="c"></canvas>
-<div class="top"><h1>My Little Planet</h1><span class="chip">Day 1 ☀</span></div>
+<div class="top"><h1>My Little Planet</h1><button class="chip" id="chip">Day 1 ☀</button></div>
+<div class="tools"><a href="mic.html">🎤 錄音測試</a></div>
+<div class="sync" id="sync"></div>
 <div id="load">星球誕生中…</div>
 <div class="bub" id="bub"><b id="bn"></b><div class="en" id="ben"></div><div class="zh" id="bzh"></div></div>
-<div class="hint" id="hint">拖曳轉動星球・點村民打招呼</div>
-<div class="tag">樣品 v0.1</div>
+<div class="hint" id="hint">拖曳轉動星球・點村民聊天</div>
+<div class="tag">v0.2 自己玩版</div>
+
+<div class="sheet" id="sheet">
+  <div class="sh-head"><b id="shName"></b><button class="x" id="shClose">關閉</button></div>
+  <div class="list" id="list"></div>
+  <form class="row" id="form"><button type="button" class="mic" id="mic" aria-label="用講的">🎤</button><input id="inp" placeholder="用英文跟他聊…" autocomplete="off" enterkeyhint="send"><button class="send">送出</button></form>
+</div>
+
+<div class="modal hide" id="gate"><div class="card">
+  <h2>🔑 輸入你的密碼</h2>
+  <div>這組密碼保護你的存檔和 AI 額度，只要輸入一次。</div>
+  <input id="pass" type="password" autocomplete="current-password">
+  <div class="err" id="passErr"></div>
+  <button id="passOk">進入星球</button>
+</div></div>
+
+<div class="modal hide" id="stats"><div class="card">
+  <h2>📈 我的進度</h2>
+  <div id="statsBody"></div>
+  <button id="statsClose" style="margin-top:10px">關閉</button>
+</div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -211,6 +271,7 @@ cv.addEventListener('pointerup', e => {
   talking = f; talkT = 5; f.pause = 5; bub.classList.add('on');
   document.getElementById('hint').style.opacity = 0;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(en); u.lang = f.info.voice; u.rate = .95; speechSynthesis.speak(u); } catch(_) {}
+  window.PL && window.PL.openChat(hit.object.userData.folk, en, zh);
 });
 
 // loop
@@ -232,6 +293,153 @@ addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); ca
 document.getElementById('load').remove();
 frame();
 }
+</script>
+<script>
+// ===== 第 2 階段：密碼、存檔（手機＋雲端）、村民聊天 =====
+window.PL = (() => {
+  const $ = id => document.getElementById(id);
+  const VIL = [
+    {id:'olive', name:'Olive · 倫敦咖啡師', voice:'en-GB'},
+    {id:'rico',  name:'Rico · 紐約計程車司機', voice:'en-US'}
+  ];
+  // 村民只能聊星球上真的有的東西
+  const PLANET = [
+    'A small round planet with ocean, sandy beaches, grassy green hills, a few rocky hills and snowy poles',
+    'About 90 trees and 6 small houses with colourful roofs',
+    'Clouds drifting around the planet',
+    'Only 2 villagers so far: Olive and Rico',
+    'NOT on the planet yet: roads, cars, shops, cafés, restaurants, schools, a market'
+  ].map(x => '- ' + x).join('\n');
+
+  // 「一天」以台灣時間凌晨 4 點為界
+  const today = () => new Date(Date.now() + 4*3600e3).toISOString().slice(0,10);
+  const KEY = 'pl2-save', PASS = 'pl2-pass';
+  const blank = () => ({v:1, updatedAt:0, startDay:today(), days:{}, convos:{olive:[], rico:[]}, mistakes:[]});
+  let S = JSON.parse(localStorage.getItem(KEY) || 'null') || blank();
+  let pass = localStorage.getItem(PASS) || '';
+
+  const api = (path, opts={}) => fetch(path, {...opts, headers:{'content-type':'application/json','x-passcode':pass, ...(opts.headers||{})}})
+    .then(async r => { const d = await r.json().catch(() => ({})); if(!r.ok) throw Object.assign(new Error(d.error || ('錯誤 ' + r.status)), {status:r.status}); return d; });
+
+  // ---- 存檔 ----
+  let saveTimer = null;
+  function save(){
+    S.updatedAt = Date.now();
+    localStorage.setItem(KEY, JSON.stringify(S));
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(pushCloud, 1500);
+    refreshChip();
+  }
+  function setSync(t){ $('sync').textContent = t; }
+  async function pushCloud(){
+    try { setSync('☁ 存檔中…'); await api('/api/save', {method:'PUT', body:JSON.stringify(S)}); setSync('☁ 已存到雲端'); }
+    catch(e){ setSync('☁ 雲端存檔失敗（手機裡有存）'); }
+  }
+  async function pullCloud(){
+    const {save: cloud} = await api('/api/save');
+    if(cloud && cloud.updatedAt > S.updatedAt){ S = cloud; localStorage.setItem(KEY, JSON.stringify(S)); setSync('☁ 已載入雲端存檔'); }
+    else if(!cloud || cloud.updatedAt < S.updatedAt){ pushCloud(); }
+    else setSync('☁ 已同步');
+    refreshChip();
+  }
+  const day = () => (S.days[today()] ||= {chat:0, spoken:0});
+  function refreshChip(){
+    const n = Math.floor((new Date(today()) - new Date(S.startDay)) / 864e5) + 1;
+    $('chip').textContent = `Day ${n} ☀ ${day().chat} 句`;
+  }
+
+  // ---- 密碼 ----
+  function askPass(msg){
+    $('gate').classList.remove('hide'); $('passErr').textContent = msg || ''; $('pass').focus();
+  }
+  $('passOk').onclick = async () => {
+    pass = $('pass').value.trim(); if(!pass) return;
+    try { await pullCloud(); localStorage.setItem(PASS, pass); $('gate').classList.add('hide'); }
+    catch(e){ $('passErr').textContent = e.status === 401 ? '密碼不對，再試一次' : '連不到伺服器：' + e.message; }
+  };
+  $('pass').addEventListener('keydown', e => { if(e.key === 'Enter') $('passOk').click(); });
+
+  // ---- 聊天 ----
+  let cur = null, busy = false;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function speak(text, voice){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = voice; u.rate = .95; speechSynthesis.speak(u); } catch(_){} }
+  function render(){
+    const L = $('list'), msgs = S.convos[cur.id];
+    L.innerHTML = msgs.map((m, i) => m.role === 'assistant'
+      ? `<div class="m v">${esc(m.content)}<button class="say" data-i="${i}" aria-label="再聽一次">🔊</button>${m.zh ? `<div class="zh">${esc(m.zh)}</div>` : ''}</div>`
+      : `<div class="m u">${esc(m.content)}</div>` + (m.fb ? fbHtml(m.fb) : '')
+    ).join('') + (busy ? '<div class="typing">對方輸入中…</div>' : '');
+    L.scrollTop = L.scrollHeight;
+  }
+  function fbHtml(f){
+    const head = {perfect:'👍 很道地！', ok_but:'💡 這樣沒錯，但外國人通常會說：', mistake:'✏️ 小修正：'}[f.verdict] || '';
+    return `<div class="fb ${f.verdict}">${head}${f.better ? ` <span class="better">${esc(f.better)}</span>` : ''}<div>${esc(f.note_zh)}</div></div>`;
+  }
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('.say'); if(!b) return;
+    speak(S.convos[cur.id][+b.dataset.i].content, cur.voice);
+  });
+  function openChat(i, en, zh){
+    cur = VIL[i]; $('shName').textContent = cur.name;
+    const msgs = S.convos[cur.id];
+    if(!msgs.length){ msgs.push({role:'assistant', content:en, zh}); save(); }
+    render(); $('sheet').classList.add('on');
+  }
+  $('shClose').onclick = () => $('sheet').classList.remove('on');
+
+  async function send(text, spoken){
+    text = text.trim(); if(!text || busy) return;
+    const msgs = S.convos[cur.id];
+    msgs.push({role:'user', content:text, spoken:!!spoken});
+    busy = true; render();
+    try {
+      const history = msgs.slice(-20).map(m => ({role:m.role, content:m.content}));
+      while(history[0] && history[0].role !== 'user') history.shift();
+      const r = await api('/api/chat', {method:'POST', body:JSON.stringify({villager:cur.id, planet:PLANET, messages:history})});
+      const last = msgs[msgs.length - 1];
+      last.fb = r.feedback;
+      if(r.feedback.verdict !== 'perfect') S.mistakes.push({t:Date.now(), said:text, better:r.feedback.better, note:r.feedback.note_zh, type:r.feedback.mistake_type, flagged:false});
+      msgs.push({role:'assistant', content:r.reply_en, zh:r.reply_zh});
+      const d = day(); d.chat++; if(spoken) d.spoken++;
+      speak(r.reply_en, cur.voice);
+    } catch(e){
+      msgs.pop();
+      if(e.status === 401) askPass('密碼好像換了，請重新輸入');
+      alert(e.message);
+      $('inp').value = text;
+    }
+    busy = false; save(); render();
+  }
+  $('form').onsubmit = e => { e.preventDefault(); const t = $('inp').value; $('inp').value = ''; send(t, false); };
+
+  // 用講的：iPhone 內建語音辨識，結果直接送出（AI 看原始辨識文字）
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) $('mic').style.display = 'none';
+  $('mic').onclick = () => {
+    const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+    $('mic').classList.add('rec');
+    rec.onresult = ev => send(ev.results[0][0].transcript, true);
+    rec.onerror = ev => { if(ev.error !== 'no-speech' && ev.error !== 'aborted') alert('語音辨識出錯：' + ev.error); };
+    rec.onend = () => $('mic').classList.remove('rec');
+    rec.start();
+  };
+
+  // ---- 進度 ----
+  $('chip').onclick = () => {
+    const days = Object.values(S.days), sum = k => days.reduce((a, d) => a + (d[k] || 0), 0);
+    const mk = S.mistakes.slice(-10).reverse();
+    $('statsBody').innerHTML = `<div>今天聊了 <b>${day().chat}</b> 句（開口 ${day().spoken} 句）</div>
+      <div>總共聊了 <b>${sum('chat')}</b> 句，開口 <b>${sum('spoken')}</b> 句</div>
+      <div>有記下的錯誤／更好說法：<b>${S.mistakes.length}</b> 條</div>
+      ${mk.length ? '<h3 style="margin:12px 0 4px;font-size:16px">最近的錯誤紀錄</h3><ul>' + mk.map(m => `<li>${esc(m.said)}<br>→ <b>${esc(m.better)}</b><br><span style="color:#6b6385">${esc(m.note)}</span></li>`).join('') + '</ul>' : ''}`;
+    $('stats').classList.remove('hide');
+  };
+  $('statsClose').onclick = () => $('stats').classList.add('hide');
+
+  refreshChip();
+  if(!pass) askPass(); else pullCloud().catch(e => e.status === 401 ? askPass('密碼好像換了，請重新輸入') : setSync('☁ 離線中，先存在手機'));
+  return {openChat};
+})();
 </script>
 </body>
 </html>
