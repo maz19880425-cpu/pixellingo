@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>錄音測試 · PixelLingo</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;background:#fffaf2;color:#2a2340;font:16px/1.5 system-ui,-apple-system,"PingFang TC",sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:22px;margin:0 0 4px}
+a{color:#2f8a5a}
+.box{background:#fff;border:1px solid #eee3d3;border-radius:16px;padding:14px;margin:14px 0}
+label{font-weight:700;display:block;margin-bottom:6px}
+select,textarea{width:100%;box-sizing:border-box;font:16px system-ui;padding:10px;border:1px solid #ddd0bd;border-radius:12px;background:#fff;color:#2a2340}
+textarea{min-height:70px}
+.big{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:700 18px system-ui;background:#2f8a5a;color:#fff;margin-top:12px;cursor:pointer}
+.big.rec{background:#e8574a}
+.big:disabled{opacity:.5}
+.score{font-size:40px;font-weight:800}
+.fix{border-top:1px solid #eee3d3;padding-top:8px;margin-top:8px;font-size:15px}
+.muted{color:#6b6385;font-size:14px}
+.err{color:#c0392b}
+</style>
+</head>
+<body>
+<main>
+  <a href="./">← 回星球</a>
+  <h1>🎤 錄音測試</h1>
+  <div class="muted">測試 iPhone 內建語音辨識準不準，以及 AI 評分好不好用。AI 看的是原始辨識文字，不會先幫你修好。</div>
+
+  <div class="box">
+    <label for="mode">要練什麼？</label>
+    <select id="mode">
+      <option value="">自由說（隨便講一段）</option>
+      <option>Honestly, I'm kinda knackered today.</option>
+      <option>No way! You've never had a bagel?</option>
+      <option>I was gonna call you, but my phone died.</option>
+      <option>Do you wanna grab a coffee later?</option>
+      <option>It's not a big deal, don't worry about it.</option>
+    </select>
+    <button class="big" type="button" id="say" style="background:#eee3d3;color:#2a2340">🔊 先聽一次</button>
+    <button class="big" type="button" id="rec">🎤 開始說</button>
+    <div class="muted" id="hint" style="margin-top:6px"></div>
+  </div>
+
+  <div class="box">
+    <label for="text">辨識出的文字（原始）</label>
+    <textarea id="text" placeholder="按上面的按鈕開始說；也可以直接打字測試"></textarea>
+    <button class="big" type="button" id="grade">請 AI 評分</button>
+  </div>
+
+  <div class="box" id="out" hidden></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const pass = localStorage.getItem('pl2-pass') || '';
+if(!pass) $('hint').innerHTML = '⚠️ 還沒輸入密碼，請先<a href="./">回星球</a>輸入一次。';
+
+$('mode').onchange = () => { $('say').style.display = $('mode').value ? '' : 'none'; };
+$('mode').onchange();
+$('say').onclick = () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance($('mode').value); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u); };
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+if(!SR){ $('rec').disabled = true; $('hint').textContent = '這個瀏覽器不支援語音辨識，請用 iPhone 的 Safari 開。'; }
+$('rec').onclick = () => {
+  if(rec){ rec.stop(); return; }
+  rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true;
+  let finalText = '';
+  rec.onresult = e => {
+    let interim = '';
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if(e.results[i].isFinal) finalText += t + ' '; else interim += t;
+    }
+    $('text').value = (finalText + interim).trim();
+  };
+  rec.onerror = e => { if(e.error !== 'no-speech' && e.error !== 'aborted') $('hint').textContent = '語音辨識出錯：' + e.error + '（第一次用要允許麥克風）'; };
+  rec.onend = () => { rec = null; $('rec').classList.remove('rec'); $('rec').textContent = '🎤 開始說'; };
+  $('text').value = ''; $('hint').textContent = '說完按「停止」';
+  $('rec').classList.add('rec'); $('rec').textContent = '⏹ 停止';
+  rec.start();
+};
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('grade').onclick = async () => {
+  const transcript = $('text').value.trim(); if(!transcript) return;
+  $('grade').disabled = true; $('grade').textContent = 'AI 評分中…';
+  const out = $('out'); out.hidden = false;
+  try {
+    const body = {transcript}; if($('mode').value) body.target = $('mode').value;
+    const r = await fetch('/api/grade', {method:'POST', headers:{'content-type':'application/json','x-passcode':pass}, body:JSON.stringify(body)});
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(d.error || ('錯誤 ' + r.status));
+    out.innerHTML = `<div class="score">${d.score} 分</div><div>${esc(d.summary_zh)}</div>
+      <div style="margin-top:8px"><b>外國人會這樣說：</b><br>${esc(d.natural_version)}</div>
+      ${d.fixes.map(f => `<div class="fix">你說：${esc(f.you_said)}<br>→ <b>${esc(f.better)}</b><br><span class="muted">${esc(f.why_zh)}</span></div>`).join('')}`;
+  } catch(e){ out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  $('grade').disabled = false; $('grade').textContent = '請 AI 評分';
+};
+</script>
+</body>
+</html>

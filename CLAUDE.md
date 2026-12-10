@@ -7,13 +7,17 @@
 - 核心玩法：你是一顆 3D 低多邊形小星球的神，村民是來自各國、講道地口語的對話夥伴；每天完成英文任務，星球就越熱鬧
 - 內容原則：道地口語，不要教科書用字
 - 架構先做單人版，但從第一天就照「之後可能多人可用」來設計
-- 技術：手機優先 PWA、Three.js、GitHub＋Netlify、Netlify Functions 放 Claude API 金鑰、Supabase（登入＋資料庫）
+- 目前是「自己先玩」版：不做帳號、不做 App；Claude 金鑰放 Netlify Functions，存檔放 Netlify Blobs（用密碼保護）
+- 之後覺得真的不錯、要給別人用時，才做帳號（Supabase）、加到主畫面（PWA）等
 
 完整規格看 `SPEC.md`（「審查後修改」與「第 2 輪審查追加」兩節為準），點子看 `IDEAS.md`。
 
 ## 檔案位置
-- `index.html`：第 1 版（像素風）App
-- `v2/index.html`：第 2 版小星球樣品（階段 1 成果）
+- `public/index.html`：小星球主畫面（含村民聊天、密碼、存檔）
+- `public/mic.html`：錄音測試頁
+- `public/v1/index.html`：第 1 版（像素風）App，保留在 /v1/
+- `netlify/functions/`：伺服器端（`chat` 村民聊天、`grade` 開口評分、`save` 雲端存檔）；共用程式在 `netlify/lib/common.mts`
+- Netlify 網站：`earnest-faloodeh-6a9352`；環境變數 `ANTHROPIC_API_KEY`、`APP_PASSCODE`
 - 第 2 版開發在 `v2-planet` 分支上進行
 
 ## 協作規則
@@ -27,10 +31,10 @@
 8. **每階段自動存檔**：每個階段做完（以及階段中重要的進度點）都要 commit 並 push 到 GitHub。
 9. **完成後開 PR 給連結，不要自己合併**：階段完成後開 Pull Request，把連結給使用者，由使用者自己決定要不要合併。
 
-## 開發階段（依 SPEC 審查後版本）
+## 開發階段（自己先玩的精簡版）
 1. 小星球樣品 ✅ 已完成
-2. 骨架（帳號、雲端存檔、串接 Claude API、加到主畫面）＋錄音測試頁＋20 支影片字幕實測
+2. 精簡骨架：密碼＋雲端存檔、村民接上 Claude 聊天＋改錯、錄音測試頁（帳號、PWA 延到要推廣時；20 支影片字幕實測延到第 4 階段）
 3. 村民對話＋AI 改錯＋錯誤紀錄＋基本複習＋Hard Mode＋簡單進度數字（開始每天用）
-4. 今日影片
+4. 今日影片（先做 20 支影片字幕實測）
 5. 完整複習與課表、閱讀、文法小課
 6. 進度日曆、聲音對比、測驗、推播
